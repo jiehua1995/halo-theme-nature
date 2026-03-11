@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="https://www.thymeleaf.org">
+  <head th:replace="~{modules/core :: head(title=${'Categories | ' + site.title}, description='Browse the journal taxonomy.', image=${site.logo}, canonical=${site.url + '/categories'}, keywords='categories', type='website')}"></head>
+  <body class="theme-shell" th:style="|--theme-accent:${#strings.defaultString(theme.config.appearance.accent_color, '#8b1e1e')};|" th:attr="data-default-mode=${#strings.defaultString(theme.config.appearance.color_scheme, 'system')},data-toc-side=${#strings.defaultString(theme.config.appearance.toc_side, 'right')},data-progress-enabled=${theme.config.appearance.show_progress}">
+    <div class="progress-bar" aria-hidden="true"></div>
+    <header th:replace="~{modules/core :: header(active='categories')}"></header>
+    <main class="shell listing-page" th:with="tree=${categoryFinder.listAsTree()}">
+      <section class="listing-hero">
+        <p class="kicker">Categories</p>
+        <h1>Journal taxonomy</h1>
+        <p class="listing-hero__lede">A structured overview of the publication's subject areas.</p>
+      </section>
+      <section class="category-tree-panel" th:if="${not #lists.isEmpty(tree)}">
+        <div th:replace="~{modules/core :: categoryTree(categories=${tree})}"></div>
+      </section>
+      <div th:if="${#lists.isEmpty(tree)}" th:replace="~{modules/core :: empty(title='No categories yet', text='Create categories in Halo to populate the taxonomy view.')}"></div>
+    </main>
+    <footer th:replace="~{modules/core :: footer()}"></footer>
+  </body>
+</html>

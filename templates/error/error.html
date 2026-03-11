@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="https://www.thymeleaf.org">
+  <head th:replace="~{modules/core :: head(title=${'Error | ' + site.title}, description='Unexpected server error.', image=${site.logo}, canonical=${site.url}, keywords='', type='website')}"></head>
+  <body class="theme-shell" th:style="|--theme-accent:${#strings.defaultString(theme.config.appearance.accent_color, '#8b1e1e')};|" th:attr="data-default-mode=${#strings.defaultString(theme.config.appearance.color_scheme, 'system')},data-toc-side=${#strings.defaultString(theme.config.appearance.toc_side, 'right')},data-progress-enabled=${theme.config.appearance.show_progress}">
+    <header th:replace="~{modules/core :: header(active='error')}"></header>
+    <main class="shell error-page">
+      <section class="error-card article-surface">
+        <p class="kicker" th:text="${status != null ? status : 'Error'}">Error</p>
+        <h1>Unexpected error</h1>
+        <p th:text="${error != null ? error : 'Something went wrong while rendering this page.'}">Something went wrong while rendering this page.</p>
+        <a class="button-primary" th:href="@{/}">Return to homepage</a>
+      </section>
+    </main>
+    <footer th:replace="~{modules/core :: footer()}"></footer>
+  </body>
+</html>

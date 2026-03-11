@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="https://www.thymeleaf.org" th:with="
+  subtitle=${#annotations.get(post, 'subtitle')},
+  abstractText=${#annotations.get(post, 'abstract')},
+  graphicalAbstract=${#annotations.get(post, 'graphical_abstract')},
+  authorsMeta=${#annotations.get(post, 'authors')},
+  affiliationsMeta=${#annotations.get(post, 'affiliations')},
+  keywordsMeta=${#annotations.get(post, 'keywords')},
+  doi=${#annotations.get(post, 'doi')},
+  referencesMeta=${#annotations.get(post, 'references')},
+  pageTitle=${post.spec.title + ' | ' + site.title},
+  pageDescription=${#strings.defaultString(abstractText, post.status.excerpt)},
+  pageImage=${#strings.defaultString(graphicalAbstract, post.spec.cover)},
+  cursor=${postFinder.cursor(post.metadata.name)}
+">
+  <head th:replace="~{modules/core :: head(title=${pageTitle}, description=${pageDescription}, image=${pageImage}, canonical=${post.status.permalink}, keywords=${keywordsMeta}, type='article')}"></head>
+  <body
+    class="theme-shell theme-shell--post"
+    th:style="|--theme-accent:${#strings.defaultString(theme.config.appearance.accent_color, '#8b1e1e')};|"
+    th:attr="data-default-mode=${#strings.defaultString(theme.config.appearance.color_scheme, 'system')},data-toc-side=${#strings.defaultString(theme.config.appearance.toc_side, 'right')},data-progress-enabled=${theme.config.appearance.show_progress}"
+  >
+    <script type="application/ld+json" th:inline="javascript">
+      {
+        "@context": "https://schema.org",
+        "@type": "ScholarlyArticle",
+        "headline": [[${post.spec.title}]],
+        "description": [[${pageDescription}]],
+        "datePublished": [[${post.spec.publishTime}]],
+        "dateModified": [[${post.status.lastModifyTime}]],
+        "url": [[${post.status.permalink}]],
+        "image": [[${pageImage}]],
+        "keywords": [[${keywordsMeta}]]
+      }
+    </script>
+
+    <div class="progress-bar" aria-hidden="true"></div>
+    <header th:replace="~{modules/core :: header(active='post')}"></header>
+
+    <main class="shell article-page">
+      <article class="article-hero">
+        <div class="article-hero__eyebrow">
+          <a th:if="${!#lists.isEmpty(post.categories)}" th:href="@{${post.categories[0].status.permalink}}" th:text="${post.categories[0].spec.displayName}">Research</a>
+          <span th:if="${#lists.isEmpty(post.categories)}">Article</span>
+          <span th:text="${#temporals.format(post.spec.publishTime, 'dd MMM yyyy')}">11 Mar 2026</span>
+          <span th:text="|Updated ${#temporals.format(post.status.lastModifyTime, 'dd MMM yyyy')}|">Updated 11 Mar 2026</span>
+          <span data-reading-time>Calculating</span>
+        </div>
+
+        <div class="article-hero__heading">
+          <div>
+            <h1 class="article-hero__title" th:text="${post.spec.title}">Article title</h1>
+            <p class="article-hero__subtitle" th:if="${not #strings.isEmpty(subtitle)}" th:text="${subtitle}">Optional subtitle</p>
+          </div>
+          <div class="article-hero__actions">
+            <button
+              type="button"
+              class="tool-button"
+              data-copy-information
+              th:attr="data-title=${post.spec.title},data-authors=${#strings.defaultString(authorsMeta, '')},data-year=${#temporals.format(post.spec.publishTime, 'yyyy')},data-site=${site.title},data-url=${post.status.permalink}"
+            >
+              Copy Information
+            </button>
+            <button type="button" class="tool-button" data-open-share th:attr="data-title=${post.spec.title},data-url=${post.status.permalink}">
+              Share
+            </button>
+          </div>
+        </div>
+
+        <div class="article-hero__meta article-surface">
+          <div class="article-hero__column">
+            <p class="meta-label">Author</p>
+            <div class="structured-lines structured-lines--inline" data-structured-lines data-mode="inline" th:if="${not #strings.isEmpty(authorsMeta)}" th:attr="data-raw=${authorsMeta}"></div>
+            <p class="meta-copy" th:if="${#strings.isEmpty(authorsMeta) and !#lists.isEmpty(post.contributors)}">
+              <span th:each="contributor, stat : ${post.contributors}" th:text="${stat.index > 0 ? ', ' + contributor.displayName : contributor.displayName}">Author</span>
+            </p>
+          </div>
+          <div class="article-hero__column" th:if="${not #strings.isEmpty(affiliationsMeta)}">
+            <p class="meta-label">Affiliations</p>
+            <div class="structured-lines" data-structured-lines th:attr="data-raw=${affiliationsMeta}"></div>
+          </div>
+          <div class="article-hero__column">
+            <p class="meta-label">Publication</p>
+            <dl class="article-hero__facts">
+              <div>
+                <dt>Date</dt>
+                <dd th:text="${#temporals.format(post.spec.publishTime, 'dd MMM yyyy')}">11 Mar 2026</dd>
+              </div>
+              <div>
+                <dt>Last updated</dt>
+                <dd th:text="${#temporals.format(post.status.lastModifyTime, 'dd MMM yyyy')}">11 Mar 2026</dd>
+              </div>
+              <div th:if="${not #strings.isEmpty(doi)}">
+                <dt>DOI</dt>
+                <dd th:text="${doi}">10.0000/example</dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+
+        <div class="article-hero__keywords" th:if="${not #strings.isEmpty(keywordsMeta)}">
+          <p class="meta-label">Keywords</p>
+          <div class="keyword-row" data-keywords th:attr="data-raw=${keywordsMeta}"></div>
+        </div>
+
+        <section class="abstract-panel" th:if="${not #strings.isEmpty(abstractText)}">
+          <p class="abstract-panel__label">Abstract</p>
+          <p class="abstract-panel__text" th:text="${abstractText}">Abstract text appears here.</p>
+        </section>
+
+        <figure class="graphical-abstract" th:if="${not #strings.isEmpty(graphicalAbstract)}">
+          <img th:src="${graphicalAbstract}" th:alt="${post.spec.title}" data-zoomable>
+          <figcaption>Graphical abstract</figcaption>
+        </figure>
+      </article>
+
+      <div class="article-layout" th:classappend="${theme.config.appearance.toc_side == 'off'} ? ' article-layout--single'">
+        <aside class="toc-panel" th:if="${theme.config.appearance.toc_side != 'off'}">
+          <div class="toc-panel__inner">
+            <p class="toc-panel__label">Contents</p>
+            <nav class="toc" data-toc></nav>
+          </div>
+        </aside>
+
+        <article class="article-surface article-surface--body">
+          <div class="article-body" data-article-body th:utext="${post.content.content}"></div>
+
+          <section class="references-panel" th:if="${not #strings.isEmpty(referencesMeta)}">
+            <h2 id="references">References</h2>
+            <ol class="reference-list" data-reference-list th:attr="data-raw=${referencesMeta}"></ol>
+          </section>
+
+          <div class="article-taxonomy" th:if="${!#lists.isEmpty(post.tags)}">
+            <p class="meta-label">Tags</p>
+            <div class="keyword-cloud">
+              <a class="keyword-cloud__item" th:each="tag : ${post.tags}" th:href="@{${tag.status.permalink}}" th:text="${tag.spec.displayName}">Tag</a>
+            </div>
+          </div>
+
+          <section class="references-panel" th:if="${haloCommentEnabled}">
+            <h2>Discussion</h2>
+            <halo:comment group="content.halo.run" kind="Post" th:attr="name=${post.metadata.name}" />
+          </section>
+        </article>
+      </div>
+
+      <nav class="article-neighbors" th:if="${cursor != null}">
+        <a class="neighbor-card" th:if="${cursor.previous != null}" th:href="@{${cursor.previous.status.permalink}}">
+          <span class="neighbor-card__label">Previous</span>
+          <strong th:text="${cursor.previous.spec.title}">Previous</strong>
+        </a>
+        <a class="neighbor-card" th:if="${cursor.next != null}" th:href="@{${cursor.next.status.permalink}}">
+          <span class="neighbor-card__label">Next</span>
+          <strong th:text="${cursor.next.spec.title}">Next</strong>
+        </a>
+      </nav>
+    </main>
+
+    <div class="modal-shell" data-share-modal hidden>
+      <div class="modal-backdrop" data-close-share></div>
+      <section class="modal-panel modal-panel--share" role="dialog" aria-modal="true" aria-label="Share article">
+        <div class="modal-panel__header">
+          <div>
+            <p class="kicker">Share</p>
+            <h2>Share this article</h2>
+          </div>
+          <button class="icon-button" type="button" aria-label="Close share modal" data-close-share>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12"></path><path d="M18 6L6 18"></path></svg>
+          </button>
+        </div>
+        <div class="share-grid" data-share-grid></div>
+      </section>
+    </div>
+
+    <footer th:replace="~{modules/core :: footer()}"></footer>
+  </body>
+</html>

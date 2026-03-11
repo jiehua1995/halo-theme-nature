@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="https://www.thymeleaf.org">
+  <head th:fragment="head (title, description, image, canonical, keywords, type)">
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${#strings.defaultString(title, site.title)}">Nature Journal</title>
+    <meta name="description" th:content="${#strings.defaultString(description, site.subtitle)}">
+    <meta name="keywords" th:if="${not #strings.isEmpty(keywords)}" th:content="${keywords}">
+    <meta name="theme-color" content="#8b1e1e">
+    <meta property="og:site_name" th:content="${site.title}">
+    <meta property="og:title" th:content="${#strings.defaultString(title, site.title)}">
+    <meta property="og:description" th:content="${#strings.defaultString(description, site.subtitle)}">
+    <meta property="og:type" th:content="${#strings.defaultString(type, 'website')}">
+    <meta property="og:url" th:if="${not #strings.isEmpty(canonical)}" th:content="${canonical}">
+    <meta property="og:image" th:if="${not #strings.isEmpty(image)}" th:content="${image}">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" th:content="${#strings.defaultString(title, site.title)}">
+    <meta name="twitter:description" th:content="${#strings.defaultString(description, site.subtitle)}">
+    <meta name="twitter:image" th:if="${not #strings.isEmpty(image)}" th:content="${image}">
+    <link rel="canonical" th:if="${not #strings.isEmpty(canonical)}" th:href="${canonical}">
+    <link rel="icon" th:if="${not #strings.isEmpty(site.favicon)}" th:href="${site.favicon}">
+    <link rel="stylesheet" th:href="@{/assets/css/style.css(v=${theme.spec.version})}">
+    <script defer th:src="@{/assets/js/main.js(v=${theme.spec.version})}"></script>
+  </head>
+
+  <body>
+    <th:block
+      th:fragment="header(active)"
+      th:with="
+        issuePath=${#strings.defaultString(theme.config.navigation.issue_path, '/issue')},
+        issueEnabled=${theme.config.navigation.show_issue_link == 'true'},
+        menuName=${#strings.defaultString(theme.config.navigation.menu, '')},
+        menu=${#strings.isEmpty(menuName) ? menuFinder.getPrimary() : menuFinder.getByName(menuName)},
+        searchWidgetEnabled=${pluginFinder.available('PluginSearchWidget')},
+        searchEndpoint=${#strings.defaultString(theme.config.integration.search_endpoint, '/apis/api.halo.run/v1alpha1/indices/post')},
+        linksEndpoint=${#strings.defaultString(theme.config.integration.links_endpoint, '/apis/api.plugin.halo.run/v1alpha1/plugins/PluginLinks/links')}
+      "
+    >
+      <header class="site-header">
+        <div class="shell site-header__inner">
+          <a class="brandmark" th:href="@{/}">
+            <span class="brandmark__logo" th:if="${not #strings.isEmpty(site.logo)}">
+              <img th:src="${site.logo}" th:alt="${site.title}">
+            </span>
+            <span class="brandmark__text">
+              <span class="brandmark__eyebrow" th:text="${#strings.defaultString(theme.config.identity.journal_label, 'Field Notes')}">Field Notes</span>
+              <span class="brandmark__title" th:text="${site.title}">Nature Journal</span>
+            </span>
+          </a>
+
+          <nav class="site-nav" aria-label="Primary">
+            <ul th:if="${menu != null and !#lists.isEmpty(menu.menuItems)}">
+              <li th:each="menuItem : ${menu.menuItems}">
+                <a th:href="@{${menuItem.status.href}}" th:text="${menuItem.status.displayName}"></a>
+              </li>
+            </ul>
+            <ul th:if="${menu == null or #lists.isEmpty(menu.menuItems)}">
+              <li><a th:classappend="${active == 'index'} ? 'is-active'" th:href="@{/}">Home</a></li>
+              <li><a th:classappend="${active == 'archives'} ? 'is-active'" th:href="@{/archives}">Archive</a></li>
+              <li><a th:classappend="${active == 'categories' or active == 'category'} ? 'is-active'" th:href="@{/categories}">Categories</a></li>
+              <li><a th:classappend="${active == 'tags' or active == 'tag'} ? 'is-active'" th:href="@{/tags}">Tags</a></li>
+              <li th:if="${issueEnabled}"><a th:classappend="${active == 'issue'} ? 'is-active'" th:href="@{${issuePath}}">Issue</a></li>
+            </ul>
+          </nav>
+
+          <div class="site-header__actions">
+            <button class="icon-button" type="button" aria-label="Open search" data-open-search th:attr="data-search-widget=${searchWidgetEnabled}">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16L21 21"></path></svg>
+            </button>
+            <button class="icon-button mode-toggle" type="button" aria-label="Toggle color mode" th:if="${theme.config.appearance.enable_dark_mode == 'true'}" data-toggle-mode>
+              <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"></circle><path d="M12 2.5V5"></path><path d="M12 19V21.5"></path><path d="M2.5 12H5"></path><path d="M19 12h2.5"></path><path d="M5.3 5.3l1.8 1.8"></path><path d="M16.9 16.9l1.8 1.8"></path><path d="M5.3 18.7l1.8-1.8"></path><path d="M16.9 7.1l1.8-1.8"></path></svg>
+              <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4 8.8 8.8 0 1 0 20 14.2Z"></path></svg>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <div class="modal-shell" data-search-modal hidden th:attr="data-search-endpoint=${searchEndpoint}">
+        <div class="modal-backdrop" data-close-search></div>
+        <section class="modal-panel modal-panel--search" role="dialog" aria-modal="true" aria-label="Search articles">
+          <div class="modal-panel__header">
+            <div>
+              <p class="kicker">Search</p>
+              <h2>Search the archive</h2>
+            </div>
+            <button class="icon-button" type="button" aria-label="Close search" data-close-search>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12"></path><path d="M18 6L6 18"></path></svg>
+            </button>
+          </div>
+          <div class="search-field">
+            <label class="visually-hidden" for="global-search-input">Search articles</label>
+            <input id="global-search-input" type="search" placeholder="Search by title, excerpt, author, or keyword" data-search-input>
+          </div>
+          <p class="modal-note" data-search-status>Type to search the archive.</p>
+          <div class="search-results" data-search-results></div>
+          <div class="search-index" hidden>
+            <article
+              th:each="entry : ${postFinder.listAll()}"
+              data-local-search-item
+              th:attr="data-title=${entry.spec.title},data-summary=${#strings.defaultString(#annotations.get(entry, 'abstract'), entry.status.excerpt)},data-authors=${#strings.defaultString(#annotations.get(entry, 'authors'), '')},data-keywords=${#strings.defaultString(#annotations.get(entry, 'keywords'), '')},data-link=${entry.status.permalink}"
+            ></article>
+          </div>
+        </section>
+      </div>
+    </th:block>
+
+    <footer th:fragment="footer()" class="site-footer">
+      <div class="shell site-footer__inner">
+        <div>
+          <p class="site-footer__label" th:text="${#strings.defaultString(theme.config.identity.journal_label, 'Field Notes')}">Field Notes</p>
+          <p class="site-footer__title" th:text="${site.title}">Nature Journal</p>
+          <p class="site-footer__text" th:text="${#strings.defaultString(theme.config.identity.footer_text, site.subtitle)}">Built for academic reading.</p>
+        </div>
+        <div class="site-footer__meta">
+          <p th:text="${#strings.defaultString(theme.config.identity.masthead_note, 'An editorial layout for rigorous long-form writing.')}">An editorial layout for rigorous long-form writing.</p>
+          <halo:footer />
+        </div>
+      </div>
+    </footer>
+
+    <nav th:fragment="pagination(result)" class="pagination" th:if="${result != null and (result.hasPrevious() or result.hasNext())}">
+      <a class="pagination__button" th:if="${result.hasPrevious()}" th:href="@{${result.prevUrl}}">Prev</a>
+      <span class="pagination__status" th:text="|Page ${result.page} of ${result.totalPages}|">Page 1 of 1</span>
+      <a class="pagination__button" th:if="${result.hasNext()}" th:href="@{${result.nextUrl}}">Next</a>
+    </nav>
+
+    <article th:fragment="archiveRow(post)" class="archive-row">
+      <div class="archive-row__content">
+        <p class="archive-row__meta">
+          <span th:text="${#temporals.format(post.spec.publishTime, 'dd MMM yyyy')}">11 Mar 2026</span>
+          <span th:if="${!#lists.isEmpty(post.categories)}" th:text="${post.categories[0].spec.displayName}">Research</span>
+        </p>
+        <h3 class="archive-row__title">
+          <a th:href="@{${post.status.permalink}}" th:text="${post.spec.title}">Article title</a>
+        </h3>
+        <p class="archive-row__excerpt" th:text="${#strings.defaultString(#annotations.get(post, 'abstract'), post.status.excerpt)}">Summary text.</p>
+        <div class="archive-row__tags" th:if="${!#lists.isEmpty(post.tags)}">
+          <a class="archive-row__tag" th:each="tag, stat : ${post.tags}" th:if="${stat.index < 4}" th:href="@{${tag.status.permalink}}" th:text="${tag.spec.displayName}">Tag</a>
+        </div>
+      </div>
+      <a class="archive-row__media" th:if="${not #strings.isEmpty(post.spec.cover)}" th:href="@{${post.status.permalink}}">
+        <img th:src="${post.spec.cover}" th:alt="${post.spec.title}">
+      </a>
+      <a class="archive-row__media archive-row__media--placeholder" th:if="${#strings.isEmpty(post.spec.cover)}" th:href="@{${post.status.permalink}}">
+        <img th:src="@{/assets/images/default-cover.svg}" alt="Default article cover">
+      </a>
+    </article>
+
+    <section th:fragment="empty(title, text)" class="empty-state">
+      <p class="empty-state__label" th:text="${title}">No entries</p>
+      <p th:text="${text}">Nothing has been published here yet.</p>
+    </section>
+  </body>
+</html>

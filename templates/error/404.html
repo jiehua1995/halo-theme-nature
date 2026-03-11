@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="https://www.thymeleaf.org">
+  <head th:replace="~{modules/core :: head(title=${'404 | ' + site.title}, description='Page not found.', image=${site.logo}, canonical=${site.url}, keywords='', type='website')}"></head>
+  <body class="theme-shell" th:style="|--theme-accent:${#strings.defaultString(theme.config.appearance.accent_color, '#8b1e1e')};|" th:attr="data-default-mode=${#strings.defaultString(theme.config.appearance.color_scheme, 'system')},data-toc-side=${#strings.defaultString(theme.config.appearance.toc_side, 'right')},data-progress-enabled=${theme.config.appearance.show_progress}">
+    <header th:replace="~{modules/core :: header(active='404')}"></header>
+    <main class="shell error-page">
+      <section class="error-card article-surface">
+        <p class="kicker">404</p>
+        <h1>Requested article not found</h1>
+        <p>The page you tried to open is missing or has moved within the archive.</p>
+        <a class="button-primary" th:href="@{/}">Return to homepage</a>
+      </section>
+    </main>
+    <footer th:replace="~{modules/core :: footer()}"></footer>
+  </body>
+</html>

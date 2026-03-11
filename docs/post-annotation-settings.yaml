@@ -1,0 +1,47 @@
+apiVersion: v1alpha1
+kind: AnnotationSetting
+metadata:
+  name: halo-theme-nature-post-meta
+spec:
+  targetRef:
+    group: content.halo.run
+    kind: Post
+  formSchema:
+    - $formkit: text
+      name: subtitle
+      label: Subtitle
+      value: ""
+    - $formkit: textarea
+      name: abstract
+      label: Abstract
+      value: ""
+    - $formkit: attachment
+      name: graphical_abstract
+      label: Graphical abstract
+      value: ""
+      accepts:
+        - image/*
+    - $formkit: textarea
+      name: authors
+      label: Authors
+      value: ""
+      help: "One author per line."
+    - $formkit: textarea
+      name: affiliations
+      label: Affiliations
+      value: ""
+      help: "One affiliation per line."
+    - $formkit: text
+      name: keywords
+      label: Keywords
+      value: ""
+      help: "Comma-separated."
+    - $formkit: text
+      name: doi
+      label: DOI
+      value: ""
+    - $formkit: textarea
+      name: references
+      label: References
+      value: ""
+      help: "One reference per line."

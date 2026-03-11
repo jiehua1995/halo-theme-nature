@@ -1,0 +1,31 @@
+apiVersion: theme.halo.run/v1alpha1
+kind: Theme
+metadata:
+  name: halo-theme-nature
+spec:
+  displayName: Nature Journal
+  author:
+    name: OpenAI Codex
+    website: https://openai.com
+  description: A typography-first Halo theme inspired by the clarity and structure of modern academic journals.
+  homepage: https://github.com/openai/halo-theme-nature
+  repo: https://github.com/openai/halo-theme-nature.git
+  issues: https://github.com/openai/halo-theme-nature/issues
+  settingName: halo-theme-nature-setting
+  configMapName: halo-theme-nature-configMap
+  customTemplates:
+    page:
+      - name: Journal Search
+        description: Client-side searchable article index.
+        screenshot: ""
+        file: page_search.html
+      - name: Issue Index
+        description: Journal issue-style archive overview.
+        screenshot: ""
+        file: page_issue.html
+      - name: Friends Directory
+        description: Friends page powered by the Halo Links plugin API.
+        screenshot: ""
+        file: page_friends.html
+  version: 1.0.3
+  requires: 2.22.0

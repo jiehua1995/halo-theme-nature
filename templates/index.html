@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="https://www.thymeleaf.org" th:with="
+  pageTitle=${site.title},
+  pageDescription=${#strings.defaultString(theme.config.home.profile_bio, site.subtitle)},
+  profileName=${#strings.defaultString(theme.config.home.profile_name, site.title)},
+  profileBio=${#strings.defaultString(theme.config.home.profile_bio, site.subtitle)},
+  profileAvatar=${#strings.defaultString(theme.config.home.avatar, site.logo)},
+  quoteEndpoint=${#strings.defaultString(theme.config.integration.quote_endpoint, 'https://v1.hitokoto.cn/')}
+">
+  <head th:replace="~{modules/core :: head(title=${pageTitle}, description=${pageDescription}, image=${profileAvatar}, canonical=${site.url}, keywords='academic blog, writing, research', type='website')}"></head>
+  <body
+    class="theme-shell theme-shell--home"
+    th:style="|--theme-accent:${#strings.defaultString(theme.config.appearance.accent_color, '#8b1e1e')};|"
+    th:attr="data-default-mode=${#strings.defaultString(theme.config.appearance.color_scheme, 'system')},data-toc-side=${#strings.defaultString(theme.config.appearance.toc_side, 'right')},data-progress-enabled=${theme.config.appearance.show_progress},data-quote-endpoint=${quoteEndpoint}"
+  >
+    <header th:replace="~{modules/core :: header(active='index')}"></header>
+
+    <main class="shell home-profile">
+      <section class="profile-card article-surface">
+        <div class="profile-card__avatar" th:if="${not #strings.isEmpty(profileAvatar)}">
+          <img th:src="${profileAvatar}" th:alt="${profileName}">
+        </div>
+        <div class="profile-card__content">
+          <p class="kicker" th:text="${#strings.defaultString(theme.config.identity.journal_label, 'Field Notes')}">Field Notes</p>
+          <h1 th:text="${profileName}">Your Name</h1>
+          <p class="profile-card__bio" th:text="${profileBio}">Short personal introduction for the homepage.</p>
+          <div class="profile-links">
+            <a class="profile-links__item" th:if="${not #strings.isEmpty(theme.config.home.github_url)}" th:href="${theme.config.home.github_url}" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <a class="profile-links__item" th:if="${not #strings.isEmpty(theme.config.home.twitter_url)}" th:href="${theme.config.home.twitter_url}" target="_blank" rel="noopener noreferrer">Twitter</a>
+            <a class="profile-links__item" th:if="${not #strings.isEmpty(theme.config.home.scholar_url)}" th:href="${theme.config.home.scholar_url}" target="_blank" rel="noopener noreferrer">Google Scholar</a>
+            <a class="profile-links__item" th:if="${not #strings.isEmpty(theme.config.home.email)}" th:href="@{|mailto:${theme.config.home.email}|}">Email</a>
+            <a class="profile-links__item" th:href="${#strings.defaultString(theme.config.home.rss_url, '/rss.xml')}" target="_blank" rel="noopener noreferrer">RSS</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="home-quote" aria-live="polite">
+        <p class="kicker">Random Quote</p>
+        <blockquote class="home-quote__text" data-hitokoto-text>Loading quote…</blockquote>
+        <p class="home-quote__source" data-hitokoto-source>—</p>
+      </section>
+    </main>
+
+    <footer th:replace="~{modules/core :: footer()}"></footer>
+  </body>
+</html>

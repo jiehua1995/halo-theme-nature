@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="https://www.thymeleaf.org">
+  <head th:replace="~{modules/core :: head(title=${'Archive | ' + site.title}, description='Archive of published work.', image=${site.logo}, canonical=${site.url + '/archives'}, keywords='archive, articles', type='website')}"></head>
+  <body
+    class="theme-shell"
+    th:style="|--theme-accent:${#strings.defaultString(theme.config.appearance.accent_color, '#8b1e1e')};|"
+    th:attr="data-default-mode=${#strings.defaultString(theme.config.appearance.color_scheme, 'system')},data-toc-side=${#strings.defaultString(theme.config.appearance.toc_side, 'right')},data-progress-enabled=${theme.config.appearance.show_progress}"
+  >
+    <header th:replace="~{modules/core :: header(active='archives')}"></header>
+
+    <main class="shell listing-page listing-page--archive">
+      <section class="listing-hero">
+        <p class="kicker">Archive</p>
+        <h1>Published articles</h1>
+        <p class="listing-hero__lede">A clean chronological index of essays, research notes, and technical writing.</p>
+      </section>
+
+      <section class="archive-groups" th:if="${!#lists.isEmpty(archives.items)}">
+        <section class="archive-group" th:each="year : ${archives.items}">
+          <header class="archive-group__header">
+            <h2 th:text="${year.year}">2026</h2>
+          </header>
+          <section class="archive-group__month" th:each="month : ${year.months}">
+            <div class="archive-group__label">
+              <p class="kicker" th:text="${month.month}">03</p>
+              <p th:text="|${#lists.size(month.posts)} entries|">0 entries</p>
+            </div>
+            <div class="archive-list">
+              <th:block th:each="entry : ${month.posts}">
+                <div th:replace="~{modules/core :: archiveRow(post=${entry})}"></div>
+              </th:block>
+            </div>
+          </section>
+        </section>
+      </section>
+
+      <div th:if="${#lists.isEmpty(archives.items)}" th:replace="~{modules/core :: empty(title='Archive is empty', text='Published articles will appear here in chronological groups.')}"></div>
+
+      <nav class="pagination pagination--numeric" th:if="${archives.totalPages > 1}" th:with="current=${archives.page}, total=${archives.totalPages}">
+        <a class="pagination__button" th:if="${current > 1}" th:href="${current == 2 ? '/archives' : '/archives/page/' + (current - 1)}">Prev</a>
+        <a
+          class="pagination__number"
+          th:each="pageNumber : ${#numbers.sequence(1, total)}"
+          th:classappend="${pageNumber == current} ? ' is-active'"
+          th:href="${pageNumber == 1 ? '/archives' : '/archives/page/' + pageNumber}"
+          th:text="${pageNumber}"
+        >1</a>
+        <a class="pagination__button" th:if="${current < total}" th:href="${'/archives/page/' + (current + 1)}">Next</a>
+      </nav>
+    </main>
+
+    <footer th:replace="~{modules/core :: footer()}"></footer>
+  </body>
+</html>

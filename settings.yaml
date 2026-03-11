@@ -1,0 +1,140 @@
+apiVersion: v1alpha1
+kind: Setting
+metadata:
+  name: halo-theme-nature-setting
+spec:
+  forms:
+    - group: appearance
+      label: Appearance
+      formSchema:
+        - $formkit: radio
+          name: color_scheme
+          label: Default color scheme
+          value: system
+          options:
+            - label: Follow system
+              value: system
+            - label: Light
+              value: light
+            - label: Dark
+              value: dark
+        - $formkit: color
+          name: accent_color
+          label: Accent color
+          value: "#8b1e1e"
+        - $formkit: radio
+          name: toc_side
+          label: Table of contents position
+          value: right
+          options:
+            - label: Right sidebar
+              value: right
+            - label: Left sidebar
+              value: left
+            - label: Hide
+              value: off
+        - $formkit: radio
+          name: enable_dark_mode
+          label: Show dark mode toggle
+          value: "true"
+          options:
+            - label: Enabled
+              value: "true"
+            - label: Disabled
+              value: "false"
+        - $formkit: radio
+          name: show_progress
+          label: Show reading progress bar
+          value: "true"
+          options:
+            - label: Enabled
+              value: "true"
+            - label: Disabled
+              value: "false"
+    - group: navigation
+      label: Navigation
+      formSchema:
+        - $formkit: menuRadio
+          name: menu
+          label: Navigation menu
+          value: ""
+        - $formkit: text
+          name: issue_path
+          label: Issue page path
+          value: "/issue"
+        - $formkit: radio
+          name: show_issue_link
+          label: Show issue link in header
+          value: "true"
+          options:
+            - label: Enabled
+              value: "true"
+            - label: Disabled
+              value: "false"
+    - group: home
+      label: Homepage
+      formSchema:
+        - $formkit: attachment
+          name: avatar
+          label: Homepage avatar
+          value: ""
+          accepts:
+            - image/*
+        - $formkit: text
+          name: profile_name
+          label: Display name
+          value: ""
+        - $formkit: textarea
+          name: profile_bio
+          label: Short bio
+          value: ""
+        - $formkit: text
+          name: github_url
+          label: GitHub URL
+          value: ""
+        - $formkit: text
+          name: twitter_url
+          label: Twitter URL
+          value: ""
+        - $formkit: text
+          name: scholar_url
+          label: Google Scholar URL
+          value: ""
+        - $formkit: text
+          name: email
+          label: Email
+          value: ""
+        - $formkit: text
+          name: rss_url
+          label: RSS URL
+          value: "/rss.xml"
+    - group: identity
+      label: Identity
+      formSchema:
+        - $formkit: text
+          name: journal_label
+          label: Journal label
+          value: "Field Notes"
+        - $formkit: text
+          name: masthead_note
+          label: Masthead note
+          value: "An editorial layout for rigorous long-form writing."
+        - $formkit: textarea
+          name: footer_text
+          label: Footer text
+          value: "Built for academic reading, archival browsing, and structured publication."
+    - group: integration
+      label: Integrations
+      formSchema:
+        - $formkit: text
+          name: search_endpoint
+          label: Preferred search API endpoint
+          value: "/apis/api.halo.run/v1alpha1/indices/post"
+        - $formkit: text
+          name: links_endpoint
+          label: Links plugin API endpoint
+          value: "/apis/api.plugin.halo.run/v1alpha1/plugins/PluginLinks/links"
+        - $formkit: text
+          name: quote_endpoint
+          label: Hitokoto API endpoint
+          value: "https://v1.hitokoto.cn/"

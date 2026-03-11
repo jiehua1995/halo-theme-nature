@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="https://www.thymeleaf.org" th:with="
+  pageTitle=${singlePage.spec.title + ' | ' + site.title},
+  pageDescription=${#strings.defaultString(singlePage.status.excerpt, 'Search the journal archive.')},
+  searchPosts=${postFinder.listAll()}
+">
+  <head th:replace="~{modules/core :: head(title=${pageTitle}, description=${pageDescription}, image=${site.logo}, canonical=${singlePage.status.permalink}, keywords='search, journal archive', type='website')}"></head>
+  <body class="theme-shell" th:style="|--theme-accent:${#strings.defaultString(theme.config.appearance.accent_color, '#8b1e1e')};|" th:attr="data-default-mode=${#strings.defaultString(theme.config.appearance.color_scheme, 'system')},data-toc-side=${#strings.defaultString(theme.config.appearance.toc_side, 'right')},data-progress-enabled=${theme.config.appearance.show_progress}">
+    <div class="progress-bar" aria-hidden="true"></div>
+    <header th:replace="~{modules/core :: header(active='search')}"></header>
+    <main class="shell search-page">
+      <section class="listing-hero">
+        <p class="kicker">Search</p>
+        <h1 th:text="${singlePage.spec.title}">Search the archive</h1>
+        <p class="listing-hero__lede" th:text="${pageDescription}">Filter published articles by title, abstract, keywords, and authors.</p>
+      </section>
+      <section class="search-surface article-surface">
+        <div class="search-bar">
+          <label class="visually-hidden" for="journal-search">Search articles</label>
+          <input id="journal-search" type="search" placeholder="Search by title, abstract, keywords, or author" data-search-input>
+          <p class="search-count" data-search-count th:text="|${#lists.size(searchPosts)} articles indexed|">0 articles indexed</p>
+        </div>
+        <div class="search-results" data-search-results>
+          <article class="search-result" th:each="entry : ${searchPosts}" data-search-item th:attr="data-title=${entry.spec.title},data-summary=${#strings.defaultString(#annotations.get(entry, 'abstract'), entry.status.excerpt)},data-authors=${#strings.defaultString(#annotations.get(entry, 'authors'), '')},data-keywords=${#strings.defaultString(#annotations.get(entry, 'keywords'), '')}">
+            <p class="search-result__meta">
+              <span th:text="${#temporals.format(entry.spec.publishTime, 'dd MMM yyyy')}">11 Mar 2026</span>
+              <span th:if="${!#lists.isEmpty(entry.categories)}" th:text="${entry.categories[0].spec.displayName}">Research</span>
+            </p>
+            <h2 class="search-result__title"><a th:href="@{${entry.status.permalink}}" th:text="${entry.spec.title}">Article title</a></h2>
+            <p class="search-result__summary" th:text="${#strings.defaultString(#annotations.get(entry, 'abstract'), entry.status.excerpt)}">Summary</p>
+          </article>
+        </div>
+      </section>
+    </main>
+    <footer th:replace="~{modules/core :: footer()}"></footer>
+  </body>
+</html>

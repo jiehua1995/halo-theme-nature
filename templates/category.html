@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="https://www.thymeleaf.org" th:with="
+  pageTitle=${category.spec.displayName + ' | ' + site.title},
+  pageDescription=${#strings.defaultString(category.spec.description, 'Category archive')}
+">
+  <head th:replace="~{modules/core :: head(title=${pageTitle}, description=${pageDescription}, image=${site.logo}, canonical=${category.status.permalink}, keywords=${category.spec.displayName}, type='website')}"></head>
+  <body class="theme-shell" th:style="|--theme-accent:${#strings.defaultString(theme.config.appearance.accent_color, '#8b1e1e')};|" th:attr="data-default-mode=${#strings.defaultString(theme.config.appearance.color_scheme, 'system')},data-toc-side=${#strings.defaultString(theme.config.appearance.toc_side, 'right')},data-progress-enabled=${theme.config.appearance.show_progress}">
+    <div class="progress-bar" aria-hidden="true"></div>
+    <header th:replace="~{modules/core :: header(active='category')}"></header>
+    <main class="shell listing-page">
+      <section class="listing-hero">
+        <p class="kicker">Category</p>
+        <h1 th:text="${category.spec.displayName}">Category title</h1>
+        <p class="listing-hero__lede" th:text="${pageDescription}">Category description.</p>
+      </section>
+      <section class="archive-feed">
+        <th:block th:if="${!#lists.isEmpty(posts.items)}" th:each="entry : ${posts.items}">
+          <div th:replace="~{modules/core :: compactItem(post=${entry})}"></div>
+        </th:block>
+        <div th:if="${#lists.isEmpty(posts.items)}" th:replace="~{modules/core :: empty(title='No articles in this category', text='Articles assigned to this category will appear here.')}"></div>
+      </section>
+      <div th:replace="~{modules/core :: pagination(result=${posts})}"></div>
+    </main>
+    <footer th:replace="~{modules/core :: footer()}"></footer>
+  </body>
+</html>

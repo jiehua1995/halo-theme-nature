@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="https://www.thymeleaf.org" th:with="
+  pageTitle=${'Friends | ' + site.title},
+  pageDescription='Sites, labs, and blogs worth reading.',
+  linksEndpoint=${#strings.defaultString(theme.config.integration.links_endpoint, '/apis/api.plugin.halo.run/v1alpha1/plugins/PluginLinks/links')}
+">
+  <head th:replace="~{modules/core :: head(title=${pageTitle}, description=${pageDescription}, image=${site.logo}, canonical=${site.url + '/links'}, keywords='friends, links, blogroll', type='website')}"></head>
+  <body
+    class="theme-shell"
+    th:style="|--theme-accent:${#strings.defaultString(theme.config.appearance.accent_color, '#8b1e1e')};|"
+    th:attr="data-default-mode=${#strings.defaultString(theme.config.appearance.color_scheme, 'system')},data-toc-side=${#strings.defaultString(theme.config.appearance.toc_side, 'right')},data-progress-enabled=${theme.config.appearance.show_progress}"
+  >
+    <header th:replace="~{modules/core :: header(active='links')}"></header>
+
+    <main class="shell listing-page">
+      <section class="listing-hero">
+        <p class="kicker">Friends</p>
+        <h1>Reading network</h1>
+        <p class="listing-hero__lede">A curated set of people, projects, journals, and blogs worth following.</p>
+      </section>
+
+      <section class="friends-grid" data-friends-grid th:attr="data-links-endpoint=${linksEndpoint}">
+        <article class="friend-card friend-card--placeholder">
+          <p>Loading links…</p>
+        </article>
+      </section>
+    </main>
+
+    <footer th:replace="~{modules/core :: footer()}"></footer>
+  </body>
+</html>
