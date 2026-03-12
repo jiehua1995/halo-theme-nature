@@ -1,19 +1,23 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="https://www.thymeleaf.org">
-  <head th:replace="~{modules/core :: head(title=${'Categories | ' + site.title}, description='Browse the journal taxonomy.', image=${site.logo}, canonical=${site.url + '/categories'}, keywords='categories', type='website')}"></head>
+<html lang="en" xmlns:th="https://www.thymeleaf.org" th:with="
+  intl=${theme.config['internationalization']},
+  locale=${intl != null ? #strings.defaultString(intl.display_language, 'en-US') : 'en-US'},
+  isZh=${locale.startsWith('zh')}
+">
+  <head th:replace="~{modules/core :: head(title=${(isZh ? '分类' : 'Categories') + ' | ' + site.title}, description=${isZh ? '浏览期刊分类体系。' : 'Browse the journal taxonomy.'}, image=${site.logo}, canonical=${site.url + '/categories'}, keywords=${isZh ? '分类' : 'categories'}, type='website')}"></head>
   <body class="theme-shell" th:style="|--theme-accent:${#strings.defaultString(theme.config.appearance.accent_color, '#8b1e1e')};|" th:attr="data-default-mode=${#strings.defaultString(theme.config.appearance.color_scheme, 'system')},data-toc-side=${#strings.defaultString(theme.config.appearance.toc_side, 'right')},data-progress-enabled=${theme.config.appearance.show_progress}">
     <div class="progress-bar" aria-hidden="true"></div>
     <header th:replace="~{modules/core :: header(active='categories')}"></header>
-    <main class="shell listing-page" th:with="tree=${categoryFinder.listAsTree()}">
-      <section class="listing-hero">
-        <p class="kicker">Categories</p>
-        <h1>Journal taxonomy</h1>
-        <p class="listing-hero__lede">A structured overview of the publication's subject areas.</p>
+    <main class="shell listing-page listing-page--editorial" th:with="tree=${categoryFinder.listAsTree()}">
+      <section class="listing-hero listing-hero--journal">
+        <p class="kicker" th:text="${isZh ? '分类' : 'Categories'}">Categories</p>
+        <h1 th:text="${isZh ? '期刊分类' : 'Journal taxonomy'}">Journal taxonomy</h1>
+        <p class="listing-hero__lede" th:text="${isZh ? '以树状结构浏览站点的研究领域与主题。' : 'A structured overview of the publication''s subject areas.'}">A structured overview of the publication's subject areas.</p>
       </section>
       <section class="category-tree-panel" th:if="${not #lists.isEmpty(tree)}">
         <div th:replace="~{modules/core :: categoryTree(categories=${tree})}"></div>
       </section>
-      <div th:if="${#lists.isEmpty(tree)}" th:replace="~{modules/core :: empty(title='No categories yet', text='Create categories in Halo to populate the taxonomy view.')}"></div>
+      <div th:if="${#lists.isEmpty(tree)}" th:replace="~{modules/core :: empty(title=${isZh ? '暂无分类' : 'No categories yet'}, text=${isZh ? '在 Halo 中创建分类后，这里会展示分类树。' : 'Create categories in Halo to populate the taxonomy view.'})}"></div>
     </main>
     <footer th:replace="~{modules/core :: footer()}"></footer>
   </body>

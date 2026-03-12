@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="https://www.thymeleaf.org" th:with="
+  intl=${theme.config['internationalization']},
+  locale=${intl != null ? #strings.defaultString(intl.display_language, 'en-US') : 'en-US'},
+  isZh=${locale.startsWith('zh')},
+  pageTitle=${#strings.defaultString(title, isZh ? '瞬间' : 'Moments') + ' | ' + site.title},
+  pageDescription=${isZh ? '像编辑部工作流一样浏览零散但真实的日常记录。' : 'Browse short-form notes, fragments, and daily observations in an editorial stream.'},
+  selectedTag=${#lists.isEmpty(param.tag) ? '' : param.tag[0]}
+">
+  <head th:replace="~{modules/core :: head(title=${pageTitle}, description=${pageDescription}, image=${site.logo}, canonical=${site.url + '/moments'}, keywords=${isZh ? '瞬间, 动态, 日记' : 'moments, notes, updates'}, type='website')}"></head>
+  <body class="theme-shell" th:style="|--theme-accent:${#strings.defaultString(theme.config.appearance.accent_color, '#8b1e1e')};|" th:attr="data-default-mode=${#strings.defaultString(theme.config.appearance.color_scheme, 'system')},data-toc-side=${#strings.defaultString(theme.config.appearance.toc_side, 'right')},data-progress-enabled=${theme.config.appearance.show_progress}">
+    <div class="progress-bar" aria-hidden="true"></div>
+    <header th:replace="~{modules/core :: header(active='moments')}"></header>
+    <main class="shell listing-page listing-page--editorial">
+      <section class="listing-hero listing-hero--journal">
+        <p class="kicker" th:text="${isZh ? '瞬间' : 'Moments'}">Moments</p>
+        <h1 th:text="${#strings.defaultString(title, isZh ? '瞬间' : 'Moments')}">Moments</h1>
+        <p class="listing-hero__lede" th:text="${pageDescription}">Browse short-form notes in an editorial stream.</p>
+      </section>
+
+      <section class="article-surface" th:if="${tags != null and !#lists.isEmpty(tags)}">
+        <div class="filter-bar">
+          <a class="filter-chip" th:classappend="${#strings.isEmpty(selectedTag)} ? ' is-active'" th:href="@{/moments}" th:text="${isZh ? '全部标签' : 'All tags'}">All tags</a>
+          <a class="filter-chip" th:each="tagItem : ${tags}" th:classappend="${tagItem.name == selectedTag} ? ' is-active'" th:href="@{${tagItem.permalink}}">
+            <span th:text="${tagItem.name}">Tag</span>
+            <small th:text="${tagItem.momentCount}">0</small>
+          </a>
+        </div>
+      </section>
+
+      <section class="moment-stream" th:if="${moments != null and !#lists.isEmpty(moments.items)}">
+        <article class="moment-card" th:each="entry : ${moments.items}">
+          <div class="moment-card__head">
+            <a class="moment-card__avatar" th:href="@{|/moments/${entry.metadata.name}|}">
+              <img th:if="${not #strings.isEmpty(entry.owner.avatar)}" th:src="${entry.owner.avatar}" th:alt="${entry.owner.displayName}">
+            </a>
+            <div class="moment-card__owner">
+              <a class="moment-card__name" th:href="@{|/moments/${entry.metadata.name}|}" th:text="${#strings.defaultString(entry.owner.displayName, entry.owner.name)}">Owner</a>
+              <div class="moment-card__meta">
+                <time th:if="${entry.spec.releaseTime != null}" th:datetime="${entry.spec.releaseTime}" data-format="long-date" th:text="${#temporals.format(entry.spec.releaseTime, 'yyyy-MM-dd')}">2025-01-01</time>
+                <span th:if="${entry.stats != null}" th:text="${(isZh ? '点赞 ' : 'Upvotes ') + entry.stats.upvote}">0</span>
+                <span th:if="${entry.stats != null}" th:text="${(isZh ? '评论 ' : 'Comments ') + entry.stats.approvedComment}">0</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="moment-card__content" th:if="${entry.spec.content != null and not #strings.isEmpty(entry.spec.content.html)}" th:utext="${entry.spec.content.html}"></div>
+
+          <div class="moment-card__media" th:if="${entry.spec.content != null and entry.spec.content.medium != null and !#lists.isEmpty(entry.spec.content.medium)}">
+            <div class="moment-card__media-item" th:each="medium : ${entry.spec.content.medium}">
+              <img th:if="${medium.type.name == 'PHOTO'}" th:src="${medium.url}" th:alt="${#strings.defaultString(entry.owner.displayName, entry.owner.name)}">
+              <video th:if="${medium.type.name == 'VIDEO'}" th:src="${medium.url}" controls playsinline></video>
+              <audio th:if="${medium.type.name == 'AUDIO'}" th:src="${medium.url}" controls></audio>
+            </div>
+          </div>
+
+          <div class="moment-card__footer">
+            <div class="moment-card__tags" th:if="${entry.spec.tags != null and !#lists.isEmpty(entry.spec.tags)}">
+              <a class="meta-pill" th:each="tagItem : ${entry.spec.tags}" th:href="@{/moments(tag=${tagItem})}" th:text="${tagItem}">Tag</a>
+            </div>
+            <a class="moment-detail__back" th:href="@{|/moments/${entry.metadata.name}|}" th:text="${isZh ? '查看详情' : 'Read detail'}">Read detail</a>
+          </div>
+        </article>
+      </section>
+
+      <div class="moment-empty" th:if="${moments == null or #lists.isEmpty(moments.items)}" th:replace="~{modules/core :: empty(title=${isZh ? '暂无瞬间内容' : 'No moments yet'}, text=${isZh ? '已发布的瞬间会显示在这里。' : 'Published moments will appear here.'})}"></div>
+
+      <div th:if="${moments != null}" th:replace="~{modules/core :: pagination(result=${moments})}"></div>
+    </main>
+    <footer th:replace="~{modules/core :: footer()}"></footer>
+  </body>
+</html>

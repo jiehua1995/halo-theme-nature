@@ -1,6 +1,12 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="https://www.thymeleaf.org">
-  <head th:fragment="head (title, description, image, canonical, keywords, type)">
+  <head th:fragment="head (title, description, image, canonical, keywords, type)" th:with="
+    intl=${theme.config['internationalization']},
+    locale=${intl != null ? #strings.defaultString(intl.display_language, 'en-US') : 'en-US'},
+    dateStyle=${intl != null ? #strings.defaultString(intl.date_style, 'long') : 'long'},
+    timeZone=${intl != null ? #strings.defaultString(intl.time_zone, '') : ''},
+    isZh=${locale.startsWith('zh')}
+  ">
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -20,7 +26,38 @@
     <meta name="twitter:image" th:if="${not #strings.isEmpty(image)}" th:content="${image}">
     <link rel="canonical" th:if="${not #strings.isEmpty(canonical)}" th:href="${canonical}">
     <link rel="icon" th:if="${not #strings.isEmpty(site.favicon)}" th:href="${site.favicon}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
     <link rel="stylesheet" th:href="@{/assets/css/style.css(v=${theme.spec.version})}">
+    <script th:inline="javascript">
+      window.HaloThemeNature = {
+        locale: [[${locale}]],
+        dateStyle: [[${dateStyle}]],
+        timeZone: [[${timeZone}]],
+        ui: {
+          readingTime: [[${isZh ? '{minutes} 分钟阅读' : '{minutes} min read'}]],
+          noSections: [[${isZh ? '暂无目录' : 'No sections'}]],
+          searchPrompt: [[${isZh ? '输入关键词以检索内容。' : 'Type to search the archive.'}]],
+          searching: [[${isZh ? '正在搜索…' : 'Searching…'}]],
+          searchResultCount: [[${isZh ? '{count} 条结果' : '{count} results'}]],
+          searchNoResults: [[${isZh ? '未找到匹配文章。' : 'No matching articles found.'}]],
+          searchIndexedCount: [[${isZh ? '已索引 {count} 篇文章' : '{count} articles indexed'}]],
+          searchMatchCount: [[${isZh ? '匹配到 {count} 篇文章' : '{count} matching articles'}]],
+          copyInformation: [[${isZh ? '复制引文' : 'Copy Information'}]],
+          copied: [[${isZh ? '已复制' : 'Copied'}]],
+          copyFailed: [[${isZh ? '复制失败' : 'Copy failed'}]],
+          copy: [[${isZh ? '复制' : 'Copy'}]],
+          failed: [[${isZh ? '失败' : 'Failed'}]],
+          copyLink: [[${isZh ? '复制链接' : 'Copy link'}]],
+          copyArticleUrl: [[${isZh ? '复制文章链接' : 'Copy the article URL'}]],
+          loadingLinks: [[${isZh ? '正在加载链接…' : 'Loading links…'}]],
+          unableLoadLinks: [[${isZh ? '无法从 Halo Links 插件接口加载链接。' : 'Unable to load links from the Halo Links plugin API.'}]],
+          quoteFallback: [[${isZh ? '写作是一种缓慢但坚定的生长。' : 'An article begins where curiosity becomes precise.'}]],
+          quoteSourceFallback: [[${isZh ? '编辑手记' : 'Editorial Notes'}]],
+          unknownSource: [[${isZh ? '未知来源' : 'Unknown source'}]]
+        }
+      };
+      document.documentElement.lang = window.HaloThemeNature.locale;
+    </script>
     <script defer th:src="@{/assets/js/main.js(v=${theme.spec.version})}"></script>
   </head>
 
@@ -28,9 +65,17 @@
     <th:block
       th:fragment="header(active)"
       th:with="
-        issuePath=${#strings.defaultString(theme.config.navigation.issue_path, '/issue')},
-        issueEnabled=${theme.config.navigation.show_issue_link == 'true'},
-        menuName=${#strings.defaultString(theme.config.navigation.menu, '')},
+        intl=${theme.config['internationalization']},
+        navConfig=${theme.config['navigation']},
+        locale=${intl != null ? #strings.defaultString(intl.display_language, 'en-US') : 'en-US'},
+        isZh=${locale.startsWith('zh')},
+        issuePath=${navConfig != null ? #strings.defaultString(navConfig.issue_path, '/issue') : '/issue'},
+        issueEnabled=${navConfig != null and navConfig.show_issue_link == 'true'},
+        doubanPath=${navConfig != null ? #strings.defaultString(navConfig.douban_path, '/douban') : '/douban'},
+        doubanEnabled=${navConfig != null and navConfig.show_douban_link == 'true'},
+        momentsPath=${navConfig != null ? #strings.defaultString(navConfig.moments_path, '/moments') : '/moments'},
+        momentsEnabled=${navConfig != null and navConfig.show_moments_link == 'true'},
+        menuName=${navConfig != null ? #strings.defaultString(navConfig.menu, '') : ''},
         menu=${#strings.isEmpty(menuName) ? menuFinder.getPrimary() : menuFinder.getByName(menuName)},
         searchWidgetEnabled=${pluginFinder.available('PluginSearchWidget')},
         searchEndpoint=${#strings.defaultString(theme.config.integration.search_endpoint, '/apis/api.halo.run/v1alpha1/indices/post')},
@@ -44,33 +89,72 @@
               <img th:src="${site.logo}" th:alt="${site.title}">
             </span>
             <span class="brandmark__text">
-              <span class="brandmark__eyebrow" th:text="${#strings.defaultString(theme.config.identity.journal_label, 'Field Notes')}">Field Notes</span>
               <span class="brandmark__title" th:text="${site.title}">Nature Journal</span>
             </span>
           </a>
 
-          <nav class="site-nav" aria-label="Primary">
+          <nav class="site-nav" aria-label="Primary" data-nav>
             <ul th:if="${menu != null and !#lists.isEmpty(menu.menuItems)}">
               <li th:each="menuItem : ${menu.menuItems}">
                 <a th:href="@{${menuItem.status.href}}" th:text="${menuItem.status.displayName}"></a>
               </li>
             </ul>
             <ul th:if="${menu == null or #lists.isEmpty(menu.menuItems)}">
-              <li><a th:classappend="${active == 'index'} ? 'is-active'" th:href="@{/}">Home</a></li>
-              <li><a th:classappend="${active == 'archives'} ? 'is-active'" th:href="@{/archives}">Archive</a></li>
-              <li><a th:classappend="${active == 'categories' or active == 'category'} ? 'is-active'" th:href="@{/categories}">Categories</a></li>
-              <li><a th:classappend="${active == 'tags' or active == 'tag'} ? 'is-active'" th:href="@{/tags}">Tags</a></li>
-              <li th:if="${issueEnabled}"><a th:classappend="${active == 'issue'} ? 'is-active'" th:href="@{${issuePath}}">Issue</a></li>
+              <li>
+                <a class="site-nav__link" th:classappend="${active == 'index'} ? 'is-active'" th:href="@{/}" th:attr="aria-label=${isZh ? '首页' : 'Home'}">
+                  <span class="site-nav__icon"><i class="fa-solid fa-house"></i></span>
+                  <span class="site-nav__text" th:text="${isZh ? '首页' : 'Home'}">Home</span>
+                </a>
+              </li>
+              <li>
+                <a class="site-nav__link" th:classappend="${active == 'archives'} ? 'is-active'" th:href="@{/archives}" th:attr="aria-label=${isZh ? '归档' : 'Archive'}">
+                  <span class="site-nav__icon"><i class="fa-solid fa-box-archive"></i></span>
+                  <span class="site-nav__text" th:text="${isZh ? '归档' : 'Archive'}">Archive</span>
+                </a>
+              </li>
+              <li>
+                <a class="site-nav__link" th:classappend="${active == 'categories' or active == 'category'} ? 'is-active'" th:href="@{/categories}" th:attr="aria-label=${isZh ? '分类' : 'Categories'}">
+                  <span class="site-nav__icon"><i class="fa-solid fa-folder-open"></i></span>
+                  <span class="site-nav__text" th:text="${isZh ? '分类' : 'Categories'}">Categories</span>
+                </a>
+              </li>
+              <li>
+                <a class="site-nav__link" th:classappend="${active == 'tags' or active == 'tag'} ? 'is-active'" th:href="@{/tags}" th:attr="aria-label=${isZh ? '标签' : 'Tags'}">
+                  <span class="site-nav__icon"><i class="fa-solid fa-tags"></i></span>
+                  <span class="site-nav__text" th:text="${isZh ? '标签' : 'Tags'}">Tags</span>
+                </a>
+              </li>
+              <li th:if="${issueEnabled}">
+                <a class="site-nav__link" th:classappend="${active == 'issue'} ? 'is-active'" th:href="@{${issuePath}}" th:attr="aria-label=${isZh ? '卷期' : 'Issue'}">
+                  <span class="site-nav__icon"><i class="fa-solid fa-book-open"></i></span>
+                  <span class="site-nav__text" th:text="${isZh ? '卷期' : 'Issue'}">Issue</span>
+                </a>
+              </li>
+              <li th:if="${doubanEnabled}">
+                <a class="site-nav__link" th:classappend="${active == 'douban'} ? 'is-active'" th:href="@{${doubanPath}}" th:attr="aria-label=${isZh ? '豆瓣' : 'Douban'}">
+                  <span class="site-nav__icon"><i class="fa-solid fa-clapperboard"></i></span>
+                  <span class="site-nav__text" th:text="${isZh ? '豆瓣' : 'Douban'}">Douban</span>
+                </a>
+              </li>
+              <li th:if="${momentsEnabled}">
+                <a class="site-nav__link" th:classappend="${active == 'moments' or active == 'moment'} ? 'is-active'" th:href="@{${momentsPath}}" th:attr="aria-label=${isZh ? '瞬间' : 'Moments'}">
+                  <span class="site-nav__icon"><i class="fa-solid fa-bolt"></i></span>
+                  <span class="site-nav__text" th:text="${isZh ? '瞬间' : 'Moments'}">Moments</span>
+                </a>
+              </li>
             </ul>
           </nav>
 
           <div class="site-header__actions">
-            <button class="icon-button" type="button" aria-label="Open search" data-open-search th:attr="data-search-widget=${searchWidgetEnabled}">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16L21 21"></path></svg>
+            <button class="icon-button nav-toggle" type="button" th:attr="aria-label=${isZh ? '切换菜单' : 'Toggle menu'}" data-toggle-nav>
+              <i class="fa-solid fa-bars"></i>
             </button>
-            <button class="icon-button mode-toggle" type="button" aria-label="Toggle color mode" th:if="${theme.config.appearance.enable_dark_mode == 'true'}" data-toggle-mode>
-              <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"></circle><path d="M12 2.5V5"></path><path d="M12 19V21.5"></path><path d="M2.5 12H5"></path><path d="M19 12h2.5"></path><path d="M5.3 5.3l1.8 1.8"></path><path d="M16.9 16.9l1.8 1.8"></path><path d="M5.3 18.7l1.8-1.8"></path><path d="M16.9 7.1l1.8-1.8"></path></svg>
-              <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4 8.8 8.8 0 1 0 20 14.2Z"></path></svg>
+            <button class="icon-button" type="button" th:attr="aria-label=${isZh ? '打开搜索' : 'Open search'},data-search-widget=${searchWidgetEnabled}" data-open-search>
+              <i class="fa-solid fa-magnifying-glass"></i>
+            </button>
+            <button class="icon-button mode-toggle" type="button" th:attr="aria-label=${isZh ? '切换色彩模式' : 'Toggle color mode'}" th:if="${theme.config.appearance.enable_dark_mode == 'true'}" data-toggle-mode>
+              <i class="fa-solid fa-sun icon-sun"></i>
+              <i class="fa-solid fa-moon icon-moon"></i>
             </button>
           </div>
         </div>
@@ -78,74 +162,121 @@
 
       <div class="modal-shell" data-search-modal hidden th:attr="data-search-endpoint=${searchEndpoint}">
         <div class="modal-backdrop" data-close-search></div>
-        <section class="modal-panel modal-panel--search" role="dialog" aria-modal="true" aria-label="Search articles">
+        <section class="modal-panel modal-panel--search" role="dialog" aria-modal="true" th:attr="aria-label=${isZh ? '搜索文章' : 'Search articles'}">
           <div class="modal-panel__header">
             <div>
-              <p class="kicker">Search</p>
-              <h2>Search the archive</h2>
+              <p class="kicker" th:text="${isZh ? '搜索' : 'Search'}">Search</p>
+              <h2 th:text="${isZh ? '检索归档' : 'Search the archive'}">Search the archive</h2>
             </div>
-            <button class="icon-button" type="button" aria-label="Close search" data-close-search>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12"></path><path d="M18 6L6 18"></path></svg>
+            <button class="icon-button" type="button" th:attr="aria-label=${isZh ? '关闭搜索' : 'Close search'}" data-close-search>
+              <i class="fa-solid fa-xmark"></i>
             </button>
           </div>
           <div class="search-field">
-            <label class="visually-hidden" for="global-search-input">Search articles</label>
-            <input id="global-search-input" type="search" placeholder="Search by title, excerpt, author, or keyword" data-search-input>
+            <label class="visually-hidden" for="global-search-input" th:text="${isZh ? '搜索文章' : 'Search articles'}">Search articles</label>
+            <input id="global-search-input" type="search" th:attr="placeholder=${isZh ? '按标题、摘要、作者或关键词搜索' : 'Search by title, excerpt, author, or keyword'}" data-search-input>
           </div>
-          <p class="modal-note" data-search-status>Type to search the archive.</p>
+          <p class="modal-note" data-search-status th:text="${isZh ? '输入关键词以检索内容。' : 'Type to search the archive.'}">Type to search the archive.</p>
           <div class="search-results" data-search-results></div>
           <div class="search-index" hidden>
             <article
               th:each="entry : ${postFinder.listAll()}"
               data-local-search-item
-              th:attr="data-title=${entry.spec.title},data-summary=${#strings.defaultString(#annotations.get(entry, 'abstract'), entry.status.excerpt)},data-authors=${#strings.defaultString(#annotations.get(entry, 'authors'), '')},data-keywords=${#strings.defaultString(#annotations.get(entry, 'keywords'), '')},data-link=${entry.status.permalink}"
+              th:attr="data-title=${entry.spec.title},data-summary=${#strings.defaultString(entry.status.excerpt, '')},data-authors=${#strings.defaultString(#annotations.get(entry, 'authors'), '')},data-keywords=${#strings.defaultString(#annotations.get(entry, 'keywords'), '')},data-link=${entry.status.permalink}"
             ></article>
           </div>
         </section>
       </div>
     </th:block>
 
-    <footer th:fragment="footer()" class="site-footer">
+    <footer th:fragment="footer()" class="site-footer" th:with="
+      intl=${theme.config['internationalization']},
+      locale=${intl != null ? #strings.defaultString(intl.display_language, 'en-US') : 'en-US'},
+      isZh=${locale.startsWith('zh')},
+      identity=${theme.config['identity']},
+      copyrightYear=${identity != null ? #strings.defaultString(identity.footer_copyright_year, '2026') : '2026'},
+      beian=${identity != null ? #strings.defaultString(identity.footer_beian, '') : ''}
+    ">
       <div class="shell site-footer__inner">
-        <div>
-          <p class="site-footer__label" th:text="${#strings.defaultString(theme.config.identity.journal_label, 'Field Notes')}">Field Notes</p>
+        <div class="site-footer__brand">
           <p class="site-footer__title" th:text="${site.title}">Nature Journal</p>
-          <p class="site-footer__text" th:text="${#strings.defaultString(theme.config.identity.footer_text, site.subtitle)}">Built for academic reading.</p>
         </div>
         <div class="site-footer__meta">
-          <p th:text="${#strings.defaultString(theme.config.identity.masthead_note, 'An editorial layout for rigorous long-form writing.')}">An editorial layout for rigorous long-form writing.</p>
-          <halo:footer />
+          <div class="site-footer__credits">
+            <span>Powered by Halo</span>
+            <span th:text="${'Nature v' + theme.spec.version}">Nature v1.0.0</span>
+            <span>
+              <span>© </span><span th:text="${copyrightYear}">2026</span><span> </span><span th:text="${site.title}">Site</span>
+            </span>
+            <a th:if="${not #strings.isEmpty(beian)}" href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer" th:text="${beian}">备案号</a>
+          </div>
         </div>
       </div>
     </footer>
 
+    <button class="back-to-top" type="button" data-back-to-top th:attr="aria-label=${(theme.config['internationalization'] != null ? #strings.defaultString(theme.config['internationalization'].display_language, 'en-US') : 'en-US').startsWith('zh') ? '回到顶部' : 'Back to top'}" hidden>
+      <i class="fa-solid fa-arrow-up"></i>
+    </button>
+
     <nav th:fragment="pagination(result)" class="pagination" th:if="${result != null and (result.hasPrevious() or result.hasNext())}">
-      <a class="pagination__button" th:if="${result.hasPrevious()}" th:href="@{${result.prevUrl}}">Prev</a>
-      <span class="pagination__status" th:text="|Page ${result.page} of ${result.totalPages}|">Page 1 of 1</span>
-      <a class="pagination__button" th:if="${result.hasNext()}" th:href="@{${result.nextUrl}}">Next</a>
+      <a class="pagination__button" th:if="${result.hasPrevious()}" th:href="@{${result.prevUrl}}" th:text="${(theme.config['internationalization'] != null ? #strings.defaultString(theme.config['internationalization'].display_language, 'en-US') : 'en-US').startsWith('zh') ? '上一页' : 'Prev'}">Prev</a>
+      <span class="pagination__status" th:text="${(theme.config['internationalization'] != null ? #strings.defaultString(theme.config['internationalization'].display_language, 'en-US') : 'en-US').startsWith('zh') ? '第 ' + result.page + ' 页，共 ' + result.totalPages + ' 页' : 'Page ' + result.page + ' of ' + result.totalPages}">Page 1 of 1</span>
+      <a class="pagination__button" th:if="${result.hasNext()}" th:href="@{${result.nextUrl}}" th:text="${(theme.config['internationalization'] != null ? #strings.defaultString(theme.config['internationalization'].display_language, 'en-US') : 'en-US').startsWith('zh') ? '下一页' : 'Next'}">Next</a>
     </nav>
 
-    <article th:fragment="archiveRow(post)" class="archive-row">
+    <article th:fragment="archiveRow(post)" class="archive-row" th:with="
+      intl=${theme.config['internationalization']},
+      locale=${intl != null ? #strings.defaultString(intl.display_language, 'en-US') : 'en-US'},
+      isZh=${locale.startsWith('zh')},
+      isPinned=${post.spec.pinned != null and post.spec.pinned},
+      excerptText=${post.status != null ? #strings.defaultString(post.status.excerpt, '') : ''}
+    " th:attr="data-editorial-item='true',data-sort-time=${post.spec.publishTime},data-permalink=${post.status.permalink},data-pinned=${isPinned}">
       <div class="archive-row__content">
-        <p class="archive-row__meta">
-          <span th:text="${#temporals.format(post.spec.publishTime, 'dd MMM yyyy')}">11 Mar 2026</span>
-          <span th:if="${!#lists.isEmpty(post.categories)}" th:text="${post.categories[0].spec.displayName}">Research</span>
+        <p class="archive-row__meta archive-row__meta--top">
+          <span class="archive-row__pin archive-row__pin--editorial" th:if="${isPinned}">
+            <i class="fa-solid fa-thumbtack"></i>
+            <span th:text="${isZh ? '置顶' : 'Pinned'}">Pinned</span>
+          </span>
+          <span class="archive-row__meta-item">
+            <i class="fa-regular fa-calendar"></i>
+            <time th:datetime="${post.spec.publishTime}" data-format="long-date" th:text="${#temporals.format(post.spec.publishTime, 'yyyy-MM-dd')}">2026-03-11</time>
+          </span>
+          <a class="archive-row__meta-item" th:if="${post.categories != null and !#lists.isEmpty(post.categories)}" th:href="${post.categories[0].status.permalink}">
+            <i class="fa-solid fa-folder-open"></i>
+            <span th:text="${post.categories[0].spec.displayName}">Research</span>
+          </a>
+          <span class="archive-row__meta-item archive-row__meta-item--tags" th:if="${post.tags != null and !#lists.isEmpty(post.tags)}">
+            <i class="fa-solid fa-tags"></i>
+            <span class="archive-row__meta-tags">
+              <a class="archive-row__meta-tag" th:each="tag, stat : ${post.tags}" th:if="${stat.index < 3}" th:href="${tag.status.permalink}" th:text="${tag.spec.displayName}">Tag</a>
+            </span>
+          </span>
         </p>
         <h3 class="archive-row__title">
-          <a th:href="@{${post.status.permalink}}" th:text="${post.spec.title}">Article title</a>
+          <a th:href="${post.status.permalink}" th:text="${post.spec.title}">Article title</a>
         </h3>
-        <p class="archive-row__excerpt" th:text="${#strings.defaultString(#annotations.get(post, 'abstract'), post.status.excerpt)}">Summary text.</p>
-        <div class="archive-row__tags" th:if="${!#lists.isEmpty(post.tags)}">
-          <a class="archive-row__tag" th:each="tag, stat : ${post.tags}" th:if="${stat.index < 4}" th:href="@{${tag.status.permalink}}" th:text="${tag.spec.displayName}">Tag</a>
-        </div>
+        <p class="archive-row__excerpt" th:if="${not #strings.isEmpty(excerptText)}" th:text="${excerptText}">Summary text.</p>
       </div>
-      <a class="archive-row__media" th:if="${not #strings.isEmpty(post.spec.cover)}" th:href="@{${post.status.permalink}}">
+      <a class="archive-row__media" th:if="${not #strings.isEmpty(post.spec.cover)}" th:href="${post.status.permalink}">
         <img th:src="${post.spec.cover}" th:alt="${post.spec.title}">
       </a>
-      <a class="archive-row__media archive-row__media--placeholder" th:if="${#strings.isEmpty(post.spec.cover)}" th:href="@{${post.status.permalink}}">
-        <img th:src="@{/assets/images/default-cover.svg}" alt="Default article cover">
-      </a>
     </article>
+
+    <th:block th:fragment="compactItem(post)">
+      <div th:replace="~{modules/core :: archiveRow(post=${post})}"></div>
+    </th:block>
+
+    <section th:fragment="categoryTree(categories)" class="category-tree">
+      <ul class="category-tree__list">
+        <li class="category-tree__item" th:each="node : ${categories}">
+          <div class="category-tree__node">
+            <a class="category-tree__link" th:href="@{${node.status.permalink}}" th:text="${node.spec.displayName}">Category</a>
+            <span class="category-tree__count" th:if="${node.postCount != null}" th:text="${node.postCount}">0</span>
+          </div>
+          <div class="category-tree__children" th:if="${node.children != null and !#lists.isEmpty(node.children)}" th:replace="~{modules/core :: categoryTree(categories=${node.children})}"></div>
+        </li>
+      </ul>
+    </section>
 
     <section th:fragment="empty(title, text)" class="empty-state">
       <p class="empty-state__label" th:text="${title}">No entries</p>

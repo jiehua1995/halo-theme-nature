@@ -36,10 +36,6 @@ spec:
       label: Keywords
       value: ""
       help: "Comma-separated."
-    - $formkit: text
-      name: doi
-      label: DOI
-      value: ""
     - $formkit: textarea
       name: references
       label: References

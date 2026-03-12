@@ -1,33 +1,37 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="https://www.thymeleaf.org" th:with="
+  intl=${theme.config['internationalization']},
+  locale=${intl != null ? #strings.defaultString(intl.display_language, 'en-US') : 'en-US'},
+  isZh=${locale.startsWith('zh')},
   pageTitle=${singlePage.spec.title + ' | ' + site.title},
-  pageDescription=${#strings.defaultString(singlePage.status.excerpt, 'Search the journal archive.')},
+  pageDescription=${#strings.defaultString(singlePage.status.excerpt, isZh ? '检索期刊归档内容。' : 'Search the journal archive.')},
   searchPosts=${postFinder.listAll()}
 ">
-  <head th:replace="~{modules/core :: head(title=${pageTitle}, description=${pageDescription}, image=${site.logo}, canonical=${singlePage.status.permalink}, keywords='search, journal archive', type='website')}"></head>
+  <head th:replace="~{modules/core :: head(title=${pageTitle}, description=${pageDescription}, image=${site.logo}, canonical=${singlePage.status.permalink}, keywords=${isZh ? '搜索, 期刊归档' : 'search, journal archive'}, type='website')}"></head>
   <body class="theme-shell" th:style="|--theme-accent:${#strings.defaultString(theme.config.appearance.accent_color, '#8b1e1e')};|" th:attr="data-default-mode=${#strings.defaultString(theme.config.appearance.color_scheme, 'system')},data-toc-side=${#strings.defaultString(theme.config.appearance.toc_side, 'right')},data-progress-enabled=${theme.config.appearance.show_progress}">
     <div class="progress-bar" aria-hidden="true"></div>
     <header th:replace="~{modules/core :: header(active='search')}"></header>
-    <main class="shell search-page">
-      <section class="listing-hero">
-        <p class="kicker">Search</p>
+    <main class="shell listing-page listing-page--editorial search-page">
+      <section class="listing-hero listing-hero--journal">
+        <p class="kicker" th:text="${isZh ? '搜索' : 'Search'}">Search</p>
         <h1 th:text="${singlePage.spec.title}">Search the archive</h1>
         <p class="listing-hero__lede" th:text="${pageDescription}">Filter published articles by title, abstract, keywords, and authors.</p>
       </section>
       <section class="search-surface article-surface">
         <div class="search-bar">
-          <label class="visually-hidden" for="journal-search">Search articles</label>
-          <input id="journal-search" type="search" placeholder="Search by title, abstract, keywords, or author" data-search-input>
-          <p class="search-count" data-search-count th:text="|${#lists.size(searchPosts)} articles indexed|">0 articles indexed</p>
+          <label class="visually-hidden" for="journal-search" th:text="${isZh ? '搜索文章' : 'Search articles'}">Search articles</label>
+          <input id="journal-search" type="search" th:attr="placeholder=${isZh ? '按标题、摘要、关键词或作者搜索' : 'Search by title, abstract, keywords, or author'}" data-search-input>
+          <p class="search-count" data-search-count th:text="${isZh ? '已索引 ' + #lists.size(searchPosts) + ' 篇文章' : #lists.size(searchPosts) + ' articles indexed'}">0 articles indexed</p>
         </div>
-        <div class="search-results" data-search-results>
-          <article class="search-result" th:each="entry : ${searchPosts}" data-search-item th:attr="data-title=${entry.spec.title},data-summary=${#strings.defaultString(#annotations.get(entry, 'abstract'), entry.status.excerpt)},data-authors=${#strings.defaultString(#annotations.get(entry, 'authors'), '')},data-keywords=${#strings.defaultString(#annotations.get(entry, 'keywords'), '')}">
+        <div class="search-results" data-search-results data-sort-editorial>
+          <article class="search-result" th:each="entry : ${searchPosts}" th:with="isPinned=${(entry.spec.pinned != null and entry.spec.pinned) or (entry.status != null and entry.status.pinned != null and entry.status.pinned)},summaryText=${#annotations.getOrDefault(entry, 'abstract', entry.status.excerpt)}" data-search-item th:attr="data-title=${entry.spec.title},data-summary=${#strings.defaultString(summaryText, '')},data-authors=${#strings.defaultString(#annotations.get(entry, 'authors'), '')},data-keywords=${#strings.defaultString(#annotations.get(entry, 'keywords'), '')},data-pinned=${isPinned},data-sort-time=${entry.spec.publishTime}">
             <p class="search-result__meta">
-              <span th:text="${#temporals.format(entry.spec.publishTime, 'dd MMM yyyy')}">11 Mar 2026</span>
+              <span class="archive-row__pin" th:if="${isPinned}" th:text="${isZh ? '置顶' : 'Pinned'}">Pinned</span>
+              <time th:datetime="${entry.spec.publishTime}" data-format="long-date" th:text="${#temporals.format(entry.spec.publishTime, 'yyyy-MM-dd')}">2026-03-11</time>
               <span th:if="${!#lists.isEmpty(entry.categories)}" th:text="${entry.categories[0].spec.displayName}">Research</span>
             </p>
             <h2 class="search-result__title"><a th:href="@{${entry.status.permalink}}" th:text="${entry.spec.title}">Article title</a></h2>
-            <p class="search-result__summary" th:text="${#strings.defaultString(#annotations.get(entry, 'abstract'), entry.status.excerpt)}">Summary</p>
+            <p class="search-result__summary" th:text="${#strings.defaultString(summaryText, '')}">Summary</p>
           </article>
         </div>
       </section>

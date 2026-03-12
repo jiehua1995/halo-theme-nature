@@ -1,17 +1,20 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="https://www.thymeleaf.org" th:with="
+  intl=${theme.config['internationalization']},
+  locale=${intl != null ? #strings.defaultString(intl.display_language, 'en-US') : 'en-US'},
+  isZh=${locale.startsWith('zh')},
   subtitle=${#annotations.get(post, 'subtitle')},
-  abstractText=${#annotations.get(post, 'abstract')},
+  abstractText=${#strings.defaultString(post.status.excerpt, '')},
   graphicalAbstract=${#annotations.get(post, 'graphical_abstract')},
   authorsMeta=${#annotations.get(post, 'authors')},
   affiliationsMeta=${#annotations.get(post, 'affiliations')},
   keywordsMeta=${#annotations.get(post, 'keywords')},
-  doi=${#annotations.get(post, 'doi')},
   referencesMeta=${#annotations.get(post, 'references')},
   pageTitle=${post.spec.title + ' | ' + site.title},
-  pageDescription=${#strings.defaultString(abstractText, post.status.excerpt)},
+  pageDescription=${#strings.defaultString(post.status.excerpt, site.subtitle)},
   pageImage=${#strings.defaultString(graphicalAbstract, post.spec.cover)},
-  cursor=${postFinder.cursor(post.metadata.name)}
+  cursor=${postFinder.cursor(post.metadata.name)},
+  isPinned=${(post.spec.pinned != null and post.spec.pinned) or (post.status != null and post.status.pinned != null and post.status.pinned)}
 ">
   <head th:replace="~{modules/core :: head(title=${pageTitle}, description=${pageDescription}, image=${pageImage}, canonical=${post.status.permalink}, keywords=${keywordsMeta}, type='article')}"></head>
   <body
@@ -22,7 +25,7 @@
     <script type="application/ld+json" th:inline="javascript">
       {
         "@context": "https://schema.org",
-        "@type": "ScholarlyArticle",
+        "@type": "BlogPosting",
         "headline": [[${post.spec.title}]],
         "description": [[${pageDescription}]],
         "datePublished": [[${post.spec.publishTime}]],
@@ -40,10 +43,14 @@
       <article class="article-hero">
         <div class="article-hero__eyebrow">
           <a th:if="${!#lists.isEmpty(post.categories)}" th:href="@{${post.categories[0].status.permalink}}" th:text="${post.categories[0].spec.displayName}">Research</a>
-          <span th:if="${#lists.isEmpty(post.categories)}">Article</span>
-          <span th:text="${#temporals.format(post.spec.publishTime, 'dd MMM yyyy')}">11 Mar 2026</span>
-          <span th:text="|Updated ${#temporals.format(post.status.lastModifyTime, 'dd MMM yyyy')}|">Updated 11 Mar 2026</span>
-          <span data-reading-time>Calculating</span>
+          <span th:if="${#lists.isEmpty(post.categories)}" th:text="${isZh ? '文章' : 'Article'}">Article</span>
+          <span class="archive-row__pin" th:if="${isPinned}" th:text="${isZh ? '置顶' : 'Pinned'}">Pinned</span>
+          <time th:datetime="${post.spec.publishTime}" data-format="long-date" th:text="${#temporals.format(post.spec.publishTime, 'yyyy-MM-dd')}">2026-03-11</time>
+          <span>
+            <span th:text="${isZh ? '更新于 ' : 'Updated '}">Updated </span>
+            <time th:datetime="${post.status.lastModifyTime}" data-format="long-date" th:text="${#temporals.format(post.status.lastModifyTime, 'yyyy-MM-dd')}">2026-03-11</time>
+          </span>
+          <span data-reading-time th:text="${isZh ? '计算中' : 'Calculating'}">Calculating</span>
         </div>
 
         <div class="article-hero__heading">
@@ -56,67 +63,65 @@
               type="button"
               class="tool-button"
               data-copy-information
-              th:attr="data-title=${post.spec.title},data-authors=${#strings.defaultString(authorsMeta, '')},data-year=${#temporals.format(post.spec.publishTime, 'yyyy')},data-site=${site.title},data-url=${post.status.permalink}"
+              th:attr="data-title=${post.spec.title},data-authors=${#strings.defaultString(authorsMeta, '')},data-date=${post.spec.publishTime},data-site=${site.title},data-url=${post.status.permalink}"
             >
-              Copy Information
+              <span class="tool-button__icon"><i class="fa-solid fa-quote-left"></i></span>
+              <span data-tool-label th:text="${isZh ? '复制引文' : 'Copy Information'}">Copy Information</span>
             </button>
             <button type="button" class="tool-button" data-open-share th:attr="data-title=${post.spec.title},data-url=${post.status.permalink}">
-              Share
+              <span class="tool-button__icon"><i class="fa-solid fa-share-nodes"></i></span>
+              <span th:text="${isZh ? '分享' : 'Share'}">Share</span>
             </button>
           </div>
         </div>
 
         <div class="article-hero__meta article-surface">
           <div class="article-hero__column">
-            <p class="meta-label">Author</p>
+            <p class="meta-label" th:text="${isZh ? '作者' : 'Author'}">Author</p>
             <div class="structured-lines structured-lines--inline" data-structured-lines data-mode="inline" th:if="${not #strings.isEmpty(authorsMeta)}" th:attr="data-raw=${authorsMeta}"></div>
             <p class="meta-copy" th:if="${#strings.isEmpty(authorsMeta) and !#lists.isEmpty(post.contributors)}">
               <span th:each="contributor, stat : ${post.contributors}" th:text="${stat.index > 0 ? ', ' + contributor.displayName : contributor.displayName}">Author</span>
             </p>
           </div>
           <div class="article-hero__column" th:if="${not #strings.isEmpty(affiliationsMeta)}">
-            <p class="meta-label">Affiliations</p>
+            <p class="meta-label" th:text="${isZh ? '机构' : 'Affiliations'}">Affiliations</p>
             <div class="structured-lines" data-structured-lines th:attr="data-raw=${affiliationsMeta}"></div>
           </div>
           <div class="article-hero__column">
-            <p class="meta-label">Publication</p>
+            <p class="meta-label" th:text="${isZh ? '时间信息' : 'Timeline'}">Timeline</p>
             <dl class="article-hero__facts">
               <div>
-                <dt>Date</dt>
-                <dd th:text="${#temporals.format(post.spec.publishTime, 'dd MMM yyyy')}">11 Mar 2026</dd>
+                <dt th:text="${isZh ? '发布日期' : 'Date'}">Date</dt>
+                <dd><time th:datetime="${post.spec.publishTime}" data-format="long-date" th:text="${#temporals.format(post.spec.publishTime, 'yyyy-MM-dd')}">2026-03-11</time></dd>
               </div>
               <div>
-                <dt>Last updated</dt>
-                <dd th:text="${#temporals.format(post.status.lastModifyTime, 'dd MMM yyyy')}">11 Mar 2026</dd>
-              </div>
-              <div th:if="${not #strings.isEmpty(doi)}">
-                <dt>DOI</dt>
-                <dd th:text="${doi}">10.0000/example</dd>
+                <dt th:text="${isZh ? '最后更新' : 'Last updated'}">Last updated</dt>
+                <dd><time th:datetime="${post.status.lastModifyTime}" data-format="long-date" th:text="${#temporals.format(post.status.lastModifyTime, 'yyyy-MM-dd')}">2026-03-11</time></dd>
               </div>
             </dl>
           </div>
         </div>
 
         <div class="article-hero__keywords" th:if="${not #strings.isEmpty(keywordsMeta)}">
-          <p class="meta-label">Keywords</p>
+          <p class="meta-label" th:text="${isZh ? '关键词' : 'Keywords'}">Keywords</p>
           <div class="keyword-row" data-keywords th:attr="data-raw=${keywordsMeta}"></div>
         </div>
 
         <section class="abstract-panel" th:if="${not #strings.isEmpty(abstractText)}">
-          <p class="abstract-panel__label">Abstract</p>
+          <p class="abstract-panel__label" th:text="${isZh ? '摘要' : 'Abstract'}">Abstract</p>
           <p class="abstract-panel__text" th:text="${abstractText}">Abstract text appears here.</p>
         </section>
 
         <figure class="graphical-abstract" th:if="${not #strings.isEmpty(graphicalAbstract)}">
           <img th:src="${graphicalAbstract}" th:alt="${post.spec.title}" data-zoomable>
-          <figcaption>Graphical abstract</figcaption>
+          <figcaption th:text="${isZh ? '图形摘要' : 'Graphical abstract'}">Graphical abstract</figcaption>
         </figure>
       </article>
 
       <div class="article-layout" th:classappend="${theme.config.appearance.toc_side == 'off'} ? ' article-layout--single'">
         <aside class="toc-panel" th:if="${theme.config.appearance.toc_side != 'off'}">
           <div class="toc-panel__inner">
-            <p class="toc-panel__label">Contents</p>
+            <p class="toc-panel__label" th:text="${isZh ? '目录' : 'Contents'}">Contents</p>
             <nav class="toc" data-toc></nav>
           </div>
         </aside>
@@ -125,19 +130,19 @@
           <div class="article-body" data-article-body th:utext="${post.content.content}"></div>
 
           <section class="references-panel" th:if="${not #strings.isEmpty(referencesMeta)}">
-            <h2 id="references">References</h2>
+            <h2 id="references" th:text="${isZh ? '参考文献' : 'References'}">References</h2>
             <ol class="reference-list" data-reference-list th:attr="data-raw=${referencesMeta}"></ol>
           </section>
 
           <div class="article-taxonomy" th:if="${!#lists.isEmpty(post.tags)}">
-            <p class="meta-label">Tags</p>
+            <p class="meta-label" th:text="${isZh ? '标签' : 'Tags'}">Tags</p>
             <div class="keyword-cloud">
               <a class="keyword-cloud__item" th:each="tag : ${post.tags}" th:href="@{${tag.status.permalink}}" th:text="${tag.spec.displayName}">Tag</a>
             </div>
           </div>
 
           <section class="references-panel" th:if="${haloCommentEnabled}">
-            <h2>Discussion</h2>
+            <h2 th:text="${isZh ? '讨论' : 'Discussion'}">Discussion</h2>
             <halo:comment group="content.halo.run" kind="Post" th:attr="name=${post.metadata.name}" />
           </section>
         </article>
@@ -145,11 +150,11 @@
 
       <nav class="article-neighbors" th:if="${cursor != null}">
         <a class="neighbor-card" th:if="${cursor.previous != null}" th:href="@{${cursor.previous.status.permalink}}">
-          <span class="neighbor-card__label">Previous</span>
+          <span class="neighbor-card__label" th:text="${isZh ? '上一篇' : 'Previous'}">Previous</span>
           <strong th:text="${cursor.previous.spec.title}">Previous</strong>
         </a>
         <a class="neighbor-card" th:if="${cursor.next != null}" th:href="@{${cursor.next.status.permalink}}">
-          <span class="neighbor-card__label">Next</span>
+          <span class="neighbor-card__label" th:text="${isZh ? '下一篇' : 'Next'}">Next</span>
           <strong th:text="${cursor.next.spec.title}">Next</strong>
         </a>
       </nav>
@@ -157,17 +162,18 @@
 
     <div class="modal-shell" data-share-modal hidden>
       <div class="modal-backdrop" data-close-share></div>
-      <section class="modal-panel modal-panel--share" role="dialog" aria-modal="true" aria-label="Share article">
+      <section class="modal-panel modal-panel--share" role="dialog" aria-modal="true" th:attr="aria-label=${isZh ? '分享文章' : 'Share article'}">
         <div class="modal-panel__header">
           <div>
-            <p class="kicker">Share</p>
-            <h2>Share this article</h2>
+            <p class="kicker" th:text="${isZh ? '分享' : 'Share'}">Share</p>
+            <h2 th:text="${isZh ? '分享这篇文章' : 'Share this article'}">Share this article</h2>
           </div>
-          <button class="icon-button" type="button" aria-label="Close share modal" data-close-share>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12"></path><path d="M18 6L6 18"></path></svg>
+          <button class="icon-button" type="button" th:attr="aria-label=${isZh ? '关闭分享弹窗' : 'Close share modal'}" data-close-share>
+            <i class="fa-solid fa-xmark"></i>
           </button>
         </div>
         <div class="share-grid" data-share-grid></div>
+        <div class="share-helper" data-share-extra hidden></div>
       </section>
     </div>
 

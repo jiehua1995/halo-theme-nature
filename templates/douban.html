@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="https://www.thymeleaf.org" th:with="
+  intl=${theme.config['internationalization']},
+  locale=${intl != null ? #strings.defaultString(intl.display_language, 'en-US') : 'en-US'},
+  isZh=${locale.startsWith('zh')},
+  pageTitle=${#strings.defaultString(title, isZh ? '豆瓣记录' : 'Douban Notes') + ' | ' + site.title},
+  pageDescription=${isZh ? '用期刊目录的方式浏览我的豆瓣记录。' : 'Browse my Douban records in an editorial catalog view.'}
+">
+  <head th:replace="~{modules/core :: head(title=${pageTitle}, description=${pageDescription}, image=${site.logo}, canonical=${site.url + '/douban'}, keywords=${isZh ? '豆瓣, 电影, 图书, 音乐' : 'douban, movies, books, music'}, type='website')}"></head>
+  <body class="theme-shell" th:style="|--theme-accent:${#strings.defaultString(theme.config.appearance.accent_color, '#8b1e1e')};|" th:attr="data-default-mode=${#strings.defaultString(theme.config.appearance.color_scheme, 'system')},data-toc-side=${#strings.defaultString(theme.config.appearance.toc_side, 'right')},data-progress-enabled=${theme.config.appearance.show_progress},data-douban-api='/apis/api.douban.moony.la/v1alpha1/doubanmovies',data-douban-genres-api='/apis/api.douban.moony.la/v1alpha1/doubanmovies/-/genres'">
+    <div class="progress-bar" aria-hidden="true"></div>
+    <header th:replace="~{modules/core :: header(active='douban')}"></header>
+    <main class="shell listing-page listing-page--editorial douban-layout">
+      <section class="listing-hero listing-hero--journal">
+        <p class="kicker" th:text="${isZh ? '豆瓣记录' : 'Douban Notes'}">Douban Notes</p>
+        <h1 th:text="${#strings.defaultString(title, isZh ? '豆瓣记录' : 'Douban Notes')}">Douban Notes</h1>
+        <p class="listing-hero__lede" th:text="${pageDescription}">Browse my Douban records in an editorial catalog view.</p>
+      </section>
+
+      <section class="article-surface douban-panel" data-douban-app>
+        <div class="douban-toolbar">
+          <div class="filter-bar" data-douban-types></div>
+          <div class="filter-bar" data-douban-statuses></div>
+          <div class="filter-bar" data-douban-genres></div>
+        </div>
+
+        <div class="douban-summary" data-douban-summary>
+          <p th:text="${isZh ? '正在加载豆瓣记录…' : 'Loading Douban entries…'}">Loading Douban entries…</p>
+        </div>
+
+        <div class="douban-grid" data-douban-list hidden></div>
+
+        <div class="empty-state moment-empty" data-douban-empty hidden>
+          <p class="empty-state__label" th:text="${isZh ? '暂无豆瓣记录' : 'No Douban entries yet'}">No Douban entries yet</p>
+          <p th:text="${isZh ? '同步后的豆瓣记录会显示在这里。' : 'Synced Douban entries will appear here.'}">Synced Douban entries will appear here.</p>
+        </div>
+
+        <nav class="pagination" data-douban-pagination hidden></nav>
+      </section>
+    </main>
+    <footer th:replace="~{modules/core :: footer()}"></footer>
+  </body>
+</html>

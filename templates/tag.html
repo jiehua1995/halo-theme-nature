@@ -1,23 +1,26 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="https://www.thymeleaf.org" th:with="
+  intl=${theme.config['internationalization']},
+  locale=${intl != null ? #strings.defaultString(intl.display_language, 'en-US') : 'en-US'},
+  isZh=${locale.startsWith('zh')},
   pageTitle=${tag.spec.displayName + ' | ' + site.title},
-  pageDescription=${#strings.defaultString(tag.spec.description, 'Tag archive')}
+  pageDescription=${#strings.defaultString(tag.spec.description, isZh ? '标签归档' : 'Tag archive')}
 ">
   <head th:replace="~{modules/core :: head(title=${pageTitle}, description=${pageDescription}, image=${site.logo}, canonical=${tag.status.permalink}, keywords=${tag.spec.displayName}, type='website')}"></head>
   <body class="theme-shell" th:style="|--theme-accent:${#strings.defaultString(theme.config.appearance.accent_color, '#8b1e1e')};|" th:attr="data-default-mode=${#strings.defaultString(theme.config.appearance.color_scheme, 'system')},data-toc-side=${#strings.defaultString(theme.config.appearance.toc_side, 'right')},data-progress-enabled=${theme.config.appearance.show_progress}">
     <div class="progress-bar" aria-hidden="true"></div>
     <header th:replace="~{modules/core :: header(active='tag')}"></header>
-    <main class="shell listing-page">
-      <section class="listing-hero">
-        <p class="kicker">Keyword</p>
+    <main class="shell listing-page listing-page--editorial">
+      <section class="listing-hero listing-hero--journal">
+        <p class="kicker" th:text="${isZh ? '关键词' : 'Keyword'}">Keyword</p>
         <h1 th:text="${tag.spec.displayName}">Keyword</h1>
         <p class="listing-hero__lede" th:text="${pageDescription}">Tag description.</p>
       </section>
-      <section class="archive-feed">
+      <section class="archive-feed" data-sort-editorial>
         <th:block th:if="${!#lists.isEmpty(posts.items)}" th:each="entry : ${posts.items}">
           <div th:replace="~{modules/core :: compactItem(post=${entry})}"></div>
         </th:block>
-        <div th:if="${#lists.isEmpty(posts.items)}" th:replace="~{modules/core :: empty(title='No articles for this keyword', text='Articles tagged with this keyword will appear here.')}"></div>
+        <div th:if="${#lists.isEmpty(posts.items)}" th:replace="~{modules/core :: empty(title=${isZh ? '该关键词下暂无文章' : 'No articles for this keyword'}, text=${isZh ? '使用该关键词的文章会出现在这里。' : 'Articles tagged with this keyword will appear here.'})}"></div>
       </section>
       <div th:replace="~{modules/core :: pagination(result=${posts})}"></div>
     </main>

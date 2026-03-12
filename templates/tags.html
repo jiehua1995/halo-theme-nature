@@ -1,13 +1,18 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="https://www.thymeleaf.org" th:with="tagList=${tagFinder.listAll()}">
-  <head th:replace="~{modules/core :: head(title=${'Tags | ' + site.title}, description='Browse the keyword index.', image=${site.logo}, canonical=${site.url + '/tags'}, keywords='tags', type='website')}"></head>
+<html lang="en" xmlns:th="https://www.thymeleaf.org" th:with="
+  intl=${theme.config['internationalization']},
+  locale=${intl != null ? #strings.defaultString(intl.display_language, 'en-US') : 'en-US'},
+  isZh=${locale.startsWith('zh')},
+  tagList=${tagFinder.listAll()}
+">
+  <head th:replace="~{modules/core :: head(title=${(isZh ? '标签' : 'Tags') + ' | ' + site.title}, description=${isZh ? '浏览关键词索引。' : 'Browse the keyword index.'}, image=${site.logo}, canonical=${site.url + '/tags'}, keywords=${isZh ? '标签' : 'tags'}, type='website')}"></head>
   <body class="theme-shell" th:style="|--theme-accent:${#strings.defaultString(theme.config.appearance.accent_color, '#8b1e1e')};|" th:attr="data-default-mode=${#strings.defaultString(theme.config.appearance.color_scheme, 'system')},data-toc-side=${#strings.defaultString(theme.config.appearance.toc_side, 'right')},data-progress-enabled=${theme.config.appearance.show_progress}">
     <header th:replace="~{modules/core :: header(active='tags')}"></header>
-    <main class="shell listing-page">
-      <section class="listing-hero">
-        <p class="kicker">Tags</p>
-        <h1>Tag cloud</h1>
-        <p class="listing-hero__lede">A proportional index of subjects, methods, and recurring themes across the archive.</p>
+    <main class="shell listing-page listing-page--editorial">
+      <section class="listing-hero listing-hero--journal">
+        <p class="kicker" th:text="${isZh ? '标签' : 'Tags'}">Tags</p>
+        <h1 th:text="${isZh ? '标签云' : 'Tag cloud'}">Tag cloud</h1>
+        <p class="listing-hero__lede" th:text="${isZh ? '按频次比例浏览归档中的主题、方法与关键词。' : 'A proportional index of subjects, methods, and recurring themes across the archive.'}">A proportional index of subjects, methods, and recurring themes across the archive.</p>
       </section>
       <section class="tag-cloud" data-tag-cloud th:if="${!#lists.isEmpty(tagList)}">
         <a class="tag-cloud__item" th:each="entry : ${tagList}" th:href="@{${entry.status.permalink}}" th:attr="data-count=${entry.postCount}">
@@ -15,7 +20,7 @@
           <small th:text="${entry.postCount}">0</small>
         </a>
       </section>
-      <div th:if="${#lists.isEmpty(tagList)}" th:replace="~{modules/core :: empty(title='No tags yet', text='Create tags in Halo to populate the keyword index.')}"></div>
+      <div th:if="${#lists.isEmpty(tagList)}" th:replace="~{modules/core :: empty(title=${isZh ? '暂无标签' : 'No tags yet'}, text=${isZh ? '在 Halo 中创建标签后，这里会展示关键词索引。' : 'Create tags in Halo to populate the keyword index.'})}"></div>
     </main>
     <footer th:replace="~{modules/core :: footer()}"></footer>
   </body>

@@ -5,136 +5,218 @@ metadata:
 spec:
   forms:
     - group: appearance
-      label: Appearance
+      label: 外观
       formSchema:
         - $formkit: radio
           name: color_scheme
-          label: Default color scheme
+          label: 默认配色模式
           value: system
           options:
-            - label: Follow system
+            - label: 跟随系统
               value: system
-            - label: Light
+            - label: 浅色
               value: light
-            - label: Dark
+            - label: 深色
               value: dark
         - $formkit: color
           name: accent_color
-          label: Accent color
+          label: 主题强调色
           value: "#8b1e1e"
         - $formkit: radio
           name: toc_side
-          label: Table of contents position
+          label: 目录位置
           value: right
           options:
-            - label: Right sidebar
+            - label: 右侧栏
               value: right
-            - label: Left sidebar
+            - label: 左侧栏
               value: left
-            - label: Hide
+            - label: 隐藏
               value: off
         - $formkit: radio
           name: enable_dark_mode
-          label: Show dark mode toggle
+          label: 显示深浅色切换按钮
           value: "true"
           options:
-            - label: Enabled
+            - label: 开启
               value: "true"
-            - label: Disabled
+            - label: 关闭
               value: "false"
         - $formkit: radio
           name: show_progress
-          label: Show reading progress bar
+          label: 显示阅读进度条
           value: "true"
           options:
-            - label: Enabled
+            - label: 开启
               value: "true"
-            - label: Disabled
+            - label: 关闭
               value: "false"
     - group: navigation
-      label: Navigation
+      label: 导航
       formSchema:
         - $formkit: menuRadio
           name: menu
-          label: Navigation menu
+          label: 导航菜单
           value: ""
         - $formkit: text
           name: issue_path
-          label: Issue page path
+          label: 卷期页路径
           value: "/issue"
         - $formkit: radio
           name: show_issue_link
-          label: Show issue link in header
+          label: 在顶部显示卷期入口
           value: "true"
           options:
-            - label: Enabled
+            - label: 开启
               value: "true"
-            - label: Disabled
+            - label: 关闭
+              value: "false"
+        - $formkit: text
+          name: douban_path
+          label: 豆瓣页路径
+          value: "/douban"
+        - $formkit: radio
+          name: show_douban_link
+          label: 在顶部显示豆瓣入口
+          value: "false"
+          options:
+            - label: 开启
+              value: "true"
+            - label: 关闭
+              value: "false"
+        - $formkit: text
+          name: moments_path
+          label: Moments 页路径
+          value: "/moments"
+        - $formkit: radio
+          name: show_moments_link
+          label: 在顶部显示 Moments 入口
+          value: "false"
+          options:
+            - label: 开启
+              value: "true"
+            - label: 关闭
               value: "false"
     - group: home
-      label: Homepage
+      label: 首页
       formSchema:
         - $formkit: attachment
           name: avatar
-          label: Homepage avatar
+          label: 首页头像
           value: ""
           accepts:
             - image/*
         - $formkit: text
           name: profile_name
-          label: Display name
+          label: 显示名称
           value: ""
         - $formkit: textarea
           name: profile_bio
-          label: Short bio
+          label: 简介
           value: ""
         - $formkit: text
           name: github_url
-          label: GitHub URL
+          label: GitHub 链接
           value: ""
         - $formkit: text
           name: twitter_url
-          label: Twitter URL
+          label: Twitter 链接
           value: ""
         - $formkit: text
           name: scholar_url
-          label: Google Scholar URL
+          label: Google Scholar 链接
           value: ""
         - $formkit: text
           name: email
-          label: Email
+          label: 邮箱
           value: ""
         - $formkit: text
           name: rss_url
-          label: RSS URL
+          label: RSS 链接
           value: "/rss.xml"
     - group: identity
-      label: Identity
+      label: 页脚信息
       formSchema:
         - $formkit: text
-          name: journal_label
-          label: Journal label
-          value: "Field Notes"
+          name: footer_copyright_year
+          label: 版权年份
+          value: "2026"
         - $formkit: text
-          name: masthead_note
-          label: Masthead note
-          value: "An editorial layout for rigorous long-form writing."
+          name: footer_beian
+          label: ICP 备案号
+          value: ""
+    - group: friends
+      label: 友链页
+      formSchema:
+        - $formkit: text
+          name: owner_title
+          label: 站长信息标题
+          value: "本站信息"
+        - $formkit: text
+          name: owner_name
+          label: 站点名称
+          value: ""
+        - $formkit: attachment
+          name: owner_avatar
+          label: 站点 Logo
+          value: ""
+          accepts:
+            - image/*
+        - $formkit: text
+          name: owner_url
+          label: 站点地址
+          value: ""
+        - $formkit: text
+          name: owner_email
+          label: 联系邮箱
+          value: ""
         - $formkit: textarea
-          name: footer_text
-          label: Footer text
-          value: "Built for academic reading, archival browsing, and structured publication."
+          name: owner_description
+          label: 站点描述
+          value: ""
+    - group: internationalization
+      label: 语言与地区
+      formSchema:
+        - $formkit: radio
+          name: display_language
+          label: 前台展示语言
+          value: en-US
+          options:
+            - label: 英文
+              value: en-US
+            - label: 简体中文
+              value: zh-CN
+        - $formkit: radio
+          name: date_style
+          label: 日期格式
+          value: long
+          options:
+            - label: 长格式
+              value: long
+            - label: 中格式
+              value: medium
+            - label: 短格式
+              value: short
+        - $formkit: text
+          name: time_zone
+          label: 时区
+          value: ""
     - group: integration
-      label: Integrations
+      label: 集成与接口
       formSchema:
         - $formkit: text
           name: search_endpoint
-          label: Preferred search API endpoint
+          label: 搜索接口地址
           value: "/apis/api.halo.run/v1alpha1/indices/post"
         - $formkit: text
           name: links_endpoint
-          label: Links plugin API endpoint
+          label: 友链插件接口地址
           value: "/apis/api.plugin.halo.run/v1alpha1/plugins/PluginLinks/links"
         - $formkit: text
-          name: quote_endpoint
-          label: Hitokoto API endpoint
-          value: "https://v1.hitokoto.cn/"
+          name: quote_endpoint_zh
+          label: 中文一言接口地址
+          value: "https://v1.hitokoto.cn/?encode=json"
+        - $formkit: text
+          name: quote_endpoint_en
+          label: 英文短句接口地址
+          value: "https://dummyjson.com/quotes/random"

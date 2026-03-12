@@ -1,10 +1,25 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="https://www.thymeleaf.org" th:with="
-  pageTitle=${'Friends | ' + site.title},
-  pageDescription='Sites, labs, and blogs worth reading.',
-  linksEndpoint=${#strings.defaultString(theme.config.integration.links_endpoint, '/apis/api.plugin.halo.run/v1alpha1/plugins/PluginLinks/links')}
+  intl=${theme.config['internationalization']},
+  friends=${theme.config['friends']},
+  linkGroups=${linkFinder.groupBy()},
+  locale=${intl != null ? #strings.defaultString(intl.display_language, 'en-US') : 'en-US'},
+  isZh=${locale.startsWith('zh')},
+  pageTitle=${(isZh ? '链接' : 'Friends') + ' | ' + site.title},
+  pageDescription=${isZh ? '值得持续关注的网站、项目、期刊与博客。' : 'Sites, labs, and blogs worth reading.'},
+  ownerTitle=${friends != null ? #strings.defaultString(friends.owner_title, isZh ? '本站信息' : 'My site info') : (isZh ? '本站信息' : 'My site info')},
+  ownerName=${friends != null ? #strings.defaultString(friends.owner_name, site.title) : site.title},
+  ownerAvatar=${friends != null ? #strings.defaultString(friends.owner_avatar, site.logo) : site.logo},
+  ownerUrl=${friends != null ? #strings.defaultString(friends.owner_url, site.url) : site.url},
+  ownerAddressLabel=${isZh ? '站点地址' : 'Address'},
+  ownerNameLabel=${isZh ? '站点名称' : 'Name'},
+  ownerLogoLabel=${isZh ? '站点 Logo' : 'Logo'},
+  ownerDescriptionLabel=${isZh ? '站点描述' : 'Description'},
+  ownerEmail=${friends != null ? #strings.defaultString(friends.owner_email, '') : ''},
+  ownerDescriptionRaw=${friends != null ? #strings.defaultString(friends.owner_description, site.subtitle) : site.subtitle},
+  ownerDescription=${ownerDescriptionRaw == 'null' ? '' : ownerDescriptionRaw}
 ">
-  <head th:replace="~{modules/core :: head(title=${pageTitle}, description=${pageDescription}, image=${site.logo}, canonical=${site.url + '/links'}, keywords='friends, links, blogroll', type='website')}"></head>
+  <head th:replace="~{modules/core :: head(title=${pageTitle}, description=${pageDescription}, image=${site.logo}, canonical=${site.url + '/links'}, keywords=${isZh ? '链接, 阅读网络' : 'friends, links, blogroll'}, type='website')}"></head>
   <body
     class="theme-shell"
     th:style="|--theme-accent:${#strings.defaultString(theme.config.appearance.accent_color, '#8b1e1e')};|"
@@ -12,17 +27,104 @@
   >
     <header th:replace="~{modules/core :: header(active='links')}"></header>
 
-    <main class="shell listing-page">
-      <section class="listing-hero">
-        <p class="kicker">Friends</p>
-        <h1>Reading network</h1>
-        <p class="listing-hero__lede">A curated set of people, projects, journals, and blogs worth following.</p>
+    <main class="shell listing-page listing-page--editorial">
+      <section class="friend-groups" th:if="${linkGroups != null and !#lists.isEmpty(linkGroups)}">
+        <section class="friend-group" th:each="group : ${linkGroups}">
+          <h2 class="friend-group__title" th:text="${#strings.isEmpty(group.spec.displayName) ? (isZh ? '未分类' : 'Uncategorized') : group.spec.displayName}">Group</h2>
+          <div class="friends-grid">
+            <a class="friend-card" th:each="link : ${group.links}" th:href="${link.spec.url}" target="_blank" rel="noopener noreferrer">
+              <div class="friend-card__header">
+                <span class="friend-card__logo"><img th:if="${not #strings.isEmpty(link.spec.logo)}" th:src="${link.spec.logo}" th:alt="${link.spec.displayName}"></span>
+                <div>
+                  <h3 class="friend-card__title" th:text="${link.spec.displayName}">Link</h3>
+                  <p class="friend-card__desc" th:text="${link.spec.url}">https://example.com</p>
+                </div>
+              </div>
+              <p class="friend-card__desc" th:text="${link.spec.description}">Description</p>
+            </a>
+          </div>
+        </section>
       </section>
 
-      <section class="friends-grid" data-friends-grid th:attr="data-links-endpoint=${linksEndpoint}">
-        <article class="friend-card friend-card--placeholder">
-          <p>Loading links…</p>
-        </article>
+      <div th:if="${linkGroups == null or #lists.isEmpty(linkGroups)}" th:replace="~{modules/core :: empty(title=${isZh ? '暂无友链' : 'No links yet'}, text=${isZh ? '添加友链后会显示在这里。' : 'Links will appear here after they are added.'})}"></div>
+
+      <section class="friend-owner article-surface friend-owner--full" th:if="${not #strings.isEmpty(ownerName) or not #strings.isEmpty(ownerUrl) or not #strings.isEmpty(ownerDescription) or not #strings.isEmpty(ownerEmail)}" th:with="ownerCopyText=${(not #strings.isEmpty(ownerName) ? ownerNameLabel + ': ' + ownerName + '\n' : '') + (not #strings.isEmpty(ownerUrl) ? ownerAddressLabel + ': ' + ownerUrl + '\n' : '') + (not #strings.isEmpty(ownerAvatar) ? ownerLogoLabel + ': ' + ownerAvatar + '\n' : '') + (not #strings.isEmpty(ownerEmail) ? 'Email: ' + ownerEmail + '\n' : '') + (not #strings.isEmpty(ownerDescription) ? ownerDescriptionLabel + ': ' + ownerDescription : '')}">
+        <p class="kicker" th:text="${ownerTitle}">My site info</p>
+        <div class="friend-owner__body">
+          <div class="friend-card friend-card--owner">
+            <div class="friend-card__header">
+              <span class="friend-card__logo"> <img th:if="${not #strings.isEmpty(ownerAvatar)}" th:src="${ownerAvatar}" th:alt="${ownerName}"> </span>
+              <div>
+                <h2 class="friend-card__title" th:text="${ownerName}">Notebook</h2>
+                <p class="friend-card__desc" th:text="${isZh ? '可直接复制以下信息用于交换友链。' : 'Copy these details directly when exchanging links.'}">Copy these details directly when exchanging links.</p>
+              </div>
+            </div>
+            <div class="friend-owner__actions">
+              <button
+                class="friend-owner__copy"
+                type="button"
+                th:attr="data-copy-text=${ownerCopyText},data-copy-label=${isZh ? '复制本站信息' : 'Copy site info'}"
+              >
+                <i class="fa-solid fa-copy" aria-hidden="true"></i>
+                <span th:text="${isZh ? '复制本站信息' : 'Copy site info'}">Copy site info</span>
+              </button>
+              <button
+                class="friend-owner__copy"
+                type="button"
+                th:if="${not #strings.isEmpty(ownerUrl)}"
+                th:attr="data-copy-text=${ownerUrl},data-copy-label=${isZh ? '复制站点地址' : 'Copy address'}"
+              >
+                <i class="fa-solid fa-link" aria-hidden="true"></i>
+                <span th:text="${isZh ? '复制站点地址' : 'Copy address'}">Copy address</span>
+              </button>
+              <button
+                class="friend-owner__copy"
+                type="button"
+                th:if="${not #strings.isEmpty(ownerAvatar)}"
+                th:attr="data-copy-text=${ownerAvatar},data-copy-label=${isZh ? '复制 Logo 地址' : 'Copy logo URL'}"
+              >
+                <i class="fa-regular fa-image" aria-hidden="true"></i>
+                <span th:text="${isZh ? '复制 Logo 地址' : 'Copy logo URL'}">Copy logo URL</span>
+              </button>
+              <button
+                class="friend-owner__copy"
+                type="button"
+                th:if="${not #strings.isEmpty(ownerEmail)}"
+                th:attr="data-copy-text=${ownerEmail},data-copy-label=${isZh ? '复制邮箱' : 'Copy email'}"
+              >
+                <i class="fa-solid fa-envelope" aria-hidden="true"></i>
+                <span th:text="${isZh ? '复制邮箱' : 'Copy email'}">Copy email</span>
+              </button>
+            </div>
+            <div class="friend-owner__details structured-lines">
+              <div class="friend-owner__line">
+                <strong th:text="${ownerNameLabel}">Name</strong>
+                <span th:text="${ownerName}">Notebook</span>
+              </div>
+              <div class="friend-owner__line" th:if="${not #strings.isEmpty(ownerUrl)}">
+                <strong th:text="${ownerAddressLabel}">Address</strong>
+                <a th:href="${ownerUrl}" target="_blank" rel="noopener noreferrer" th:text="${ownerUrl}">https://example.com</a>
+              </div>
+              <div class="friend-owner__line" th:if="${not #strings.isEmpty(ownerAvatar)}">
+                <strong th:text="${ownerLogoLabel}">Logo</strong>
+                <span th:text="${ownerAvatar}">https://example.com/logo.png</span>
+              </div>
+              <div class="friend-owner__line" th:if="${not #strings.isEmpty(ownerDescription)}">
+                <strong th:text="${ownerDescriptionLabel}">Description</strong>
+                <span th:text="${ownerDescription}">Description</span>
+              </div>
+              <div class="friend-owner__line" th:if="${not #strings.isEmpty(ownerEmail)}">
+                <strong>Email</strong>
+                <span th:text="${ownerEmail}">mail@example.com</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="article-surface references-panel references-panel--card references-panel--full" th:if="${haloCommentEnabled}">
+        <h2 th:text="${isZh ? '留言' : 'Messages'}">Messages</h2>
+        <halo:comment group="content.halo.run" kind="SinglePage" name="links" />
       </section>
     </main>
 

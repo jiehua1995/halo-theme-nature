@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="https://www.thymeleaf.org" th:with="
+  intl=${theme.config['internationalization']},
+  locale=${intl != null ? #strings.defaultString(intl.display_language, 'en-US') : 'en-US'},
+  isZh=${locale.startsWith('zh')},
+  ownerName=${#strings.defaultString(moment.owner.displayName, moment.owner.name)},
+  pageTitle=${ownerName + ' | ' + (isZh ? '瞬间' : 'Moment') + ' | ' + site.title},
+  pageDescription=${#strings.defaultString(moment.spec.content.raw, isZh ? '瞬间详情页。' : 'Moment detail page.')}
+">
+  <head th:replace="~{modules/core :: head(title=${pageTitle}, description=${pageDescription}, image=${not #strings.isEmpty(moment.owner.avatar) ? moment.owner.avatar : site.logo}, canonical=${site.url + '/moments/' + moment.metadata.name}, keywords=${isZh ? '瞬间, 动态' : 'moment, update'}, type='article')}"></head>
+  <body class="theme-shell" th:style="|--theme-accent:${#strings.defaultString(theme.config.appearance.accent_color, '#8b1e1e')};|" th:attr="data-default-mode=${#strings.defaultString(theme.config.appearance.color_scheme, 'system')},data-toc-side=${#strings.defaultString(theme.config.appearance.toc_side, 'right')},data-progress-enabled=${theme.config.appearance.show_progress}">
+    <div class="progress-bar" aria-hidden="true"></div>
+    <header th:replace="~{modules/core :: header(active='moment')}"></header>
+    <main class="shell listing-page listing-page--editorial moment-detail">
+      <a class="moment-detail__back" th:href="@{/moments}" th:text="${isZh ? '返回瞬间列表' : 'Back to Moments'}">Back to Moments</a>
+
+      <section class="article-surface moment-detail">
+        <div class="moment-detail__owner">
+          <span class="moment-detail__avatar">
+            <img th:if="${not #strings.isEmpty(moment.owner.avatar)}" th:src="${moment.owner.avatar}" th:alt="${ownerName}">
+          </span>
+          <div class="moment-detail__owner-text">
+            <span class="kicker" th:text="${isZh ? '瞬间详情' : 'Moment detail'}">Moment detail</span>
+            <h1 class="moment-detail__title" th:text="${ownerName}">Owner</h1>
+            <div class="moment-detail__meta">
+              <time th:if="${moment.spec.releaseTime != null}" th:datetime="${moment.spec.releaseTime}" data-format="long-date" th:text="${#temporals.format(moment.spec.releaseTime, 'yyyy-MM-dd')}">2025-01-01</time>
+              <span th:if="${moment.stats != null}" th:text="${(isZh ? '点赞 ' : 'Upvotes ') + moment.stats.upvote}">0</span>
+              <span th:if="${moment.stats != null}" th:text="${(isZh ? '评论 ' : 'Comments ') + moment.stats.approvedComment}">0</span>
+            </div>
+            <p class="moment-card__owner-bio" th:if="${not #strings.isEmpty(moment.owner.bio)}" th:text="${moment.owner.bio}">Bio</p>
+          </div>
+        </div>
+
+        <div class="moment-detail__content" th:if="${moment.spec.content != null and not #strings.isEmpty(moment.spec.content.html)}" th:utext="${moment.spec.content.html}"></div>
+
+        <div class="moment-detail__media" th:if="${moment.spec.content != null and moment.spec.content.medium != null and !#lists.isEmpty(moment.spec.content.medium)}">
+          <div class="moment-detail__media-item" th:each="medium : ${moment.spec.content.medium}">
+            <img th:if="${medium.type.name == 'PHOTO'}" th:src="${medium.url}" th:alt="${ownerName}">
+            <video th:if="${medium.type.name == 'VIDEO'}" th:src="${medium.url}" controls playsinline></video>
+            <audio th:if="${medium.type.name == 'AUDIO'}" th:src="${medium.url}" controls></audio>
+          </div>
+        </div>
+
+        <div class="meta-pills" th:if="${moment.spec.tags != null and !#lists.isEmpty(moment.spec.tags)}">
+          <a class="meta-pill" th:each="tagItem : ${moment.spec.tags}" th:href="@{/moments(tag=${tagItem})}" th:text="${tagItem}">Tag</a>
+        </div>
+      </section>
+    </main>
+    <footer th:replace="~{modules/core :: footer()}"></footer>
+  </body>
+</html>

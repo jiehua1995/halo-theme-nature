@@ -1,26 +1,29 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="https://www.thymeleaf.org" th:with="
+  intl=${theme.config['internationalization']},
+  locale=${intl != null ? #strings.defaultString(intl.display_language, 'en-US') : 'en-US'},
+  isZh=${locale.startsWith('zh')},
   pageTitle=${author.spec.displayName + ' | ' + site.title},
-  pageDescription=${#strings.defaultString(author.spec.bio, 'Author archive')}
+  pageDescription=${#strings.defaultString(author.spec.bio, isZh ? '作者归档' : 'Author archive')}
 ">
   <head th:replace="~{modules/core :: head(title=${pageTitle}, description=${pageDescription}, image=${author.spec.avatar}, canonical=${author.status.permalink}, keywords=${author.spec.displayName}, type='profile')}"></head>
   <body class="theme-shell" th:style="|--theme-accent:${#strings.defaultString(theme.config.appearance.accent_color, '#8b1e1e')};|" th:attr="data-default-mode=${#strings.defaultString(theme.config.appearance.color_scheme, 'system')},data-toc-side=${#strings.defaultString(theme.config.appearance.toc_side, 'right')},data-progress-enabled=${theme.config.appearance.show_progress}">
     <div class="progress-bar" aria-hidden="true"></div>
     <header th:replace="~{modules/core :: header(active='author')}"></header>
-    <main class="shell listing-page">
-      <section class="author-hero">
+    <main class="shell listing-page listing-page--editorial">
+      <section class="author-hero article-surface">
         <img class="author-hero__avatar" th:if="${not #strings.isEmpty(author.spec.avatar)}" th:src="${author.spec.avatar}" th:alt="${author.spec.displayName}">
         <div>
-          <p class="kicker">Author</p>
+          <p class="kicker" th:text="${isZh ? '作者' : 'Author'}">Author</p>
           <h1 th:text="${author.spec.displayName}">Author</h1>
           <p class="listing-hero__lede" th:text="${pageDescription}">Author bio.</p>
         </div>
       </section>
-      <section class="archive-feed">
+      <section class="archive-feed" data-sort-editorial>
         <th:block th:if="${!#lists.isEmpty(posts.items)}" th:each="entry : ${posts.items}">
           <div th:replace="~{modules/core :: compactItem(post=${entry})}"></div>
         </th:block>
-        <div th:if="${#lists.isEmpty(posts.items)}" th:replace="~{modules/core :: empty(title='No authored articles yet', text='Published articles by this author will appear here.')}"></div>
+        <div th:if="${#lists.isEmpty(posts.items)}" th:replace="~{modules/core :: empty(title=${isZh ? '作者暂未发布文章' : 'No authored articles yet'}, text=${isZh ? '该作者发布的文章会出现在这里。' : 'Published articles by this author will appear here.'})}"></div>
       </section>
       <div th:replace="~{modules/core :: pagination(result=${posts})}"></div>
     </main>

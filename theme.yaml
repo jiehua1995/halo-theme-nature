@@ -3,7 +3,7 @@ kind: Theme
 metadata:
   name: halo-theme-nature
 spec:
-  displayName: Nature Journal
+  displayName: Nature
   author:
     name: OpenAI Codex
     website: https://openai.com
@@ -27,5 +27,5 @@ spec:
         description: Friends page powered by the Halo Links plugin API.
         screenshot: ""
         file: page_friends.html
-  version: 1.0.3
+  version: 1.1.11
   requires: 2.22.0
